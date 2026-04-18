@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfricaSport — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07090d;--bg2:#0c0f15;--bg3:#111620;
+  --card:#111520;--card2:#161c28;--card3:#1a2030;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --green:#00E676;--green2:#00C853;--green-dim:rgba(0,230,118,0.1);
+  --gold:#FFB300;--red:#FF4444;--blue:#29B6F6;--purple:#AB47BC;--orange:#FF7043;
+  --text:#E8ECF4;--muted:#5a6478;--muted2:#8a95a8;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:70px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:14px 0 16px;gap:4px;flex-shrink:0;z-index:20;}
+.sb-logo{width:38px;height:38px;background:var(--green);border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:19px;color:#000;margin-bottom:10px;cursor:pointer;}
+.sb-sep{width:36px;height:1px;background:var(--border);margin:4px 0;}
+.sb-btn{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;color:var(--muted);transition:all .18s;border:none;background:transparent;position:relative;}
+.sb-btn:hover{background:var(--card);color:var(--text);}
+.sb-btn.active{background:var(--green-dim);color:var(--green);}
+.sb-btn svg{width:20px;height:20px;}
+.sb-tooltip{position:absolute;left:52px;top:50%;transform:translateY(-50%);background:var(--card2);color:var(--text);font-size:11px;font-weight:600;white-space:nowrap;padding:5px 10px;border-radius:7px;border:1px solid var(--border2);pointer-events:none;opacity:0;transition:opacity .15s;z-index:50;}
+.sb-btn:hover .sb-tooltip{opacity:1;}
+.sb-spacer{flex:1;}
+.sb-admin{width:36px;height:36px;background:linear-gradient(135deg,#7C3AED,#EC4899);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;cursor:pointer;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* PAGE */
+.page{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.page.active{display:flex;}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg);}
+.ph-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text);line-height:1.1;}
+.ph-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.ph-badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:4px;}
+.ph-badge-green{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2);}
+.ph-badge-blue{background:rgba(41,182,246,0.1);color:var(--blue);border:1px solid rgba(41,182,246,0.2);}
+.ph-spacer{flex:1;}
+.ph-search{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:7px 13px;display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;width:190px;}
+.ph-icon{width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--text);transition:background .15s;position:relative;}
+.ph-icon:hover{background:var(--card2);}
+.ph-icon.primary{background:var(--green);color:#000;border-color:var(--green);}
+.ph-notif{position:absolute;top:-3px;right:-3px;width:16px;height:16px;background:var(--red);border-radius:50%;border:2px solid var(--bg);font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;}
+
+/* PAGE BODY */
+.page-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 22px;display:flex;flex-direction:column;gap:14px;}
+.page-body::-webkit-scrollbar{width:4px;}
+.page-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 16px;position:relative;overflow:hidden;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-green::before{background:linear-gradient(90deg,var(--green),transparent);}
+.kpi-gold::before{background:linear-gradient(90deg,var(--gold),transparent);}
+.kpi-red::before{background:linear-gradient(90deg,var(--red),transparent);}
+.kpi-blue::before{background:linear-gradient(90deg,var(--blue),transparent);}
+.kpi-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.kpi-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.kpi-icon-box{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.kpi-green .kpi-icon-box{background:rgba(0,230,118,0.1);}
+.kpi-gold .kpi-icon-box{background:rgba(255,179,0,0.1);}
+.kpi-red .kpi-icon-box{background:rgba(255,68,68,0.1);}
+.kpi-blue .kpi-icon-box{background:rgba(41,182,246,0.1);}
+.kpi-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text);line-height:1;}
+.kpi-delta{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:11px;font-weight:600;}
+.delta-up{color:var(--green);}
+.delta-down{color:var(--red);}
+.kpi-vs{color:var(--muted);font-weight:400;}
+
+/* METRIC GRID */
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.metric-card{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:13px 15px;display:flex;align-items:center;gap:10px;}
+.metric-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.mi-green{background:rgba(0,230,118,0.1);}
+.mi-red{background:rgba(255,68,68,0.1);}
+.mi-blue{background:rgba(41,182,246,0.1);}
+.mi-gold{background:rgba(255,179,0,0.1);}
+.metric-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px;}
+.metric-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.mv-green{color:var(--green);}.mv-red{color:var(--red);}.mv-blue{color:var(--blue);}.mv-gold{color:var(--gold);}
+
+/* LAYOUTS */
+.row-6040{display:grid;grid-template-columns:3fr 2fr;gap:14px;}
+.row-4060{display:grid;grid-template-columns:2fr 3fr;gap:14px;}
+.row-half{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* SECTION CARD */
+.sc{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.sc-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);}
+.sc-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);}
+.sc-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.sc-link{font-size:11px;font-weight:700;color:var(--green);cursor:pointer;}
+.sc-body{padding:14px 16px;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{text-align:left;font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;padding:7px 10px;border-bottom:1px solid var(--border);}
+.tbl td{padding:10px 10px;border-bottom:1px solid var(--border);color:var(--muted2);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--card2);}
+.u-cell{display:flex;align-items:center;gap:7px;}
+.u-av{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#000;flex-shrink:0;}
+.u-name{font-size:12px;font-weight:600;color:var(--text);}
+.u-email{font-size:10px;color:var(--muted);}
+.bx{padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:2px;}
+.bx-green{background:rgba(0,230,118,0.1);color:var(--green);}
+.bx-blue{background:rgba(41,182,246,0.1);color:var(--blue);}
+.bx-gold{background:rgba(255,179,0,0.1);color:var(--gold);}
+.bx-red{background:rgba(255,68,68,0.1);color:var(--red);}
+.bx-purple{background:rgba(171,71,188,0.1);color:#CE93D8;}
+.bx-grey{background:rgba(255,255,255,0.06);color:var(--muted2);}
+.bx-orange{background:rgba(255,112,67,0.1);color:#FF7043;}
+.score-wrap{display:flex;align-items:center;gap:5px;}
+.score-bar{width:52px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.score-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--green2),var(--green));}
+.score-fill.med{background:linear-gradient(90deg,#FF8F00,var(--gold));}
+.score-fill.low{background:linear-gradient(90deg,#B71C1C,var(--red));}
+.act-btns{display:flex;gap:3px;}
+.act-btn{width:24px;height:24px;border-radius:5px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;}
+.ab-view{background:rgba(41,182,246,0.1);color:var(--blue);}
+.ab-edit{background:rgba(255,179,0,0.1);color:var(--gold);}
+.ab-del{background:rgba(255,68,68,0.1);color:var(--red);}
+.ab-warn{background:rgba(255,152,0,0.1);color:#FF9800;}
+
+/* ACTIVITY */
+.act-item{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid var(--border);}
+.act-item:last-child{border-bottom:none;}
+.act-dot{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.act-text{flex:1;min-width:0;font-size:11px;color:var(--muted2);line-height:1.5;}
+.act-text strong{color:var(--text);font-weight:600;}
+.act-tag{font-size:9px;color:var(--muted);margin-top:2px;}
+.act-time{font-size:9px;color:var(--muted);white-space:nowrap;margin-top:2px;}
+
+/* GEO */
+.geo-row{display:flex;align-items:center;gap:8px;padding:6px 0;}
+.geo-flag{font-size:14px;flex-shrink:0;}
+.geo-name{font-size:11px;font-weight:600;color:var(--text);width:72px;flex-shrink:0;}
+.geo-track{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.geo-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green2),var(--green));}
+.geo-pct{font-size:10px;font-weight:700;color:var(--green);min-width:28px;text-align:right;}
+
+/* ALERTS */
+.alert-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;background:var(--card2);border:1px solid var(--border);margin-bottom:7px;}
+.alert-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.alert-body{flex:1;font-size:11px;color:var(--muted2);}
+.alert-body strong{color:var(--text);}
+.alert-action{font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;padding:3px 8px;border-radius:5px;}
+.aa-red{background:rgba(255,68,68,0.1);color:var(--red);}
+.aa-gold{background:rgba(255,179,0,0.1);color:var(--gold);}
+.aa-blue{background:rgba(41,182,246,0.1);color:var(--blue);}
+
+/* FINANCE */
+.rev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.rev-card{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:14px 16px;}
+.rev-card.main{background:linear-gradient(135deg,#071a10,#0a2214);border-color:rgba(0,230,118,0.2);}
+.rev-lbl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px;}
+.rev-val{font-family:'Syne',sans-serif;font-weight:800;color:var(--text);}
+.rv-xl{font-size:26px;}.rv-lg{font-size:20px;}.rv-green{color:var(--green);}
+.rev-delta{font-size:10px;font-weight:600;margin-top:4px;}
+.withdrawal-item{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--border);}
+.withdrawal-item:last-child{border-bottom:none;}
+.wi-info{flex:1;}
+.wi-name{font-size:12px;font-weight:600;color:var(--text);}
+.wi-sub{font-size:10px;color:var(--muted);}
+.wi-amount{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--gold);margin-right:8px;}
+.wi-badge{padding:3px 8px;border-radius:5px;font-size:10px;font-weight:700;}
+.wi-urgent{background:rgba(255,68,68,0.1);color:var(--red);}
+.wi-pending{background:rgba(255,179,0,0.1);color:var(--gold);}
+
+/* USERS */
+.u-stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.ustat{background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:12px 14px;text-align:center;}
+.ustat-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--text);}
+.ustat-val.green{color:var(--green);}.ustat-val.red{color:var(--red);}
+.ustat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;}
+.filter-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.ftab{padding:5px 12px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--muted2);background:transparent;transition:all .15s;}
+.ftab.active{background:var(--green);color:#000;border-color:var(--green);}
+.ftab:hover:not(.active){border-color:var(--border2);color:var(--text);}
+.ftab-red{background:rgba(255,68,68,0.08)!important;color:var(--red)!important;border-color:rgba(255,68,68,0.2)!important;}
+.users-wrap{display:flex;gap:14px;flex:1;min-height:0;}
+.users-table-wrap{flex:1;min-width:0;display:flex;flex-direction:column;}
+.udp{width:265px;flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow-y:auto;display:flex;flex-direction:column;}
+.udp::-webkit-scrollbar{width:3px;}
+.udp::-webkit-scrollbar-thumb{background:var(--border2);}
+.udp-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.udp-head-title{font-size:12px;font-weight:700;color:var(--text);}
+.udp-close{width:26px;height:26px;background:var(--card2);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--muted);}
+.udp-body{padding:14px;flex:1;overflow-y:auto;}
+.udp-av{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#000;margin-bottom:9px;}
+.udp-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--text);}
+.udp-handle{font-size:11px;color:var(--muted);margin-bottom:9px;}
+.udp-badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;}
+.udp-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px;}
+.udp-stat{background:var(--card2);border-radius:9px;padding:9px;}
+.udp-stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.udp-stat-val{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);}
+.udp-stat-val.green{color:var(--green);}
+.udp-section-lbl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;}
+.udp-act-item{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted2);}
+.udp-act-item:last-child{border-bottom:none;}
+.udp-act-time{font-size:9px;color:var(--muted);margin-left:auto;white-space:nowrap;}
+.udp-actions{display:flex;flex-direction:column;gap:6px;margin-top:12px;}
+.udp-btn{width:100%;padding:9px 12px;border-radius:9px;border:none;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:opacity .15s;}
+.udp-btn:hover{opacity:.85;}
+.udp-green{background:var(--green);color:#000;}
+.udp-outline{background:var(--card2);color:var(--text);border:1px solid var(--border2)!important;}
+.udp-red{background:rgba(255,68,68,0.1);color:var(--red);border:1px solid rgba(255,68,68,0.2)!important;}
+
+/* TOOLBAR */
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.tb-btn{padding:6px 12px;border-radius:7px;font-size:11px;font-weight:600;border:1px solid var(--border);color:var(--muted2);background:transparent;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s;}
+.tb-btn:hover{border-color:var(--border2);color:var(--text);}
+.tb-btn.primary{background:var(--green);color:#000;border-color:var(--green);}
+.tb-spacer{flex:1;}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;}
+.pg-info{font-size:11px;color:var(--muted);}
+.pg-btns{display:flex;gap:3px;}
+.pg-btn{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--muted2);background:transparent;transition:all .15s;}
+.pg-btn.active{background:var(--green);color:#000;border-color:var(--green);}
+.pg-btn:hover:not(.active){border-color:var(--border2);color:var(--text);}
+
+/* DONUT LEGEND */
+.donut-legend{display:flex;flex-direction:column;gap:7px;}
+.dl-item{display:flex;align-items:center;gap:7px;font-size:11px;}
+.dl-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+.dl-name{color:var(--muted2);flex:1;}
+.dl-pct{color:var(--text);font-weight:700;}
+
+/* CHECKBOX */
+.cb{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cb.checked{background:var(--green);border-color:var(--green);color:#000;font-size:9px;}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.page.active{animation:fadeIn .2s ease;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-logo" onclick="showPage('dashboard')">A</div>
+  <div class="sb-sep"></div>
+  <button class="sb-btn active" id="sb-dashboard" onclick="showPage('dashboard')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+    <span class="sb-tooltip">Dashboard</span>
+  </button>
+  <button class="sb-btn" id="sb-finance" onclick="showPage('finance')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+    <span class="sb-tooltip">Finances</span>
+  </button>
+  <button class="sb-btn" id="sb-users" onclick="showPage('users')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+    <span class="sb-tooltip">Utilisateurs</span>
+  </button>
+  <button class="sb-btn" id="sb-moderation" onclick="showPage('moderation')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l5 2.18V11c0 3.5-2.33 6.79-5 7.93C9.33 17.79 7 14.5 7 11V7.18L12 5z"/></svg>
+    <span class="sb-tooltip">Modération</span>
+  </button>
+  <button class="sb-btn" id="sb-formations" onclick="showPage('formations')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18V15c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2v-3.82L21 9l-9-6zm0 2.24L18.18 9 12 12.42 5.82 9 12 5.24zM17 15H7v-2.82l5 2.73 5-2.73V15z"/></svg>
+    <span class="sb-tooltip">Formations</span>
+  </button>
+  <div class="sb-spacer"></div>
+  <div class="sb-admin">SA</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ══ PAGE DASHBOARD ══ -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div><div class="ph-title">Dashboard</div><div class="ph-sub">Dimanche 29 mars 2026 — Vue globale de la plateforme</div></div>
+    <span class="ph-badge ph-badge-green">● Plateforme opérationnelle</span>
+    <div class="ph-spacer"></div>
+    <div class="ph-search">🔍 <span>Rechercher...</span></div>
+    <div class="ph-icon" style="position:relative;">🔔<span class="ph-notif">4</span></div>
+    <div class="ph-icon primary">⚡</div>
+    <div style="width:34px;height:34px;background:linear-gradient(135deg,#7C3AED,#EC4899);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;cursor:pointer;">SA</div>
+  </div>
+  <div class="page-body">
+
+    <!-- KPI 1 -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-green">
+        <div class="kpi-head"><span class="kpi-label">Utilisateurs actifs</span><div class="kpi-icon-box">👥</div></div>
+        <div class="kpi-val">48 291</div>
+        <div class="kpi-delta delta-up">▲ +12.4% <span class="kpi-vs">vs mois dernier</span></div>
+        <svg width="100%" height="28" viewBox="0 0 200 28" style="margin-top:10px;"><polyline points="0,22 30,18 60,20 90,12 120,14 150,8 180,5 200,3" fill="none" stroke="rgba(0,230,118,0.5)" stroke-width="1.5"/><polyline points="0,22 30,18 60,20 90,12 120,14 150,8 180,5 200,3 200,28 0,28" fill="rgba(0,230,118,0.06)" stroke="none"/></svg>
+      </div>
+      <div class="kpi-card kpi-gold">
+        <div class="kpi-head"><span class="kpi-label">Revenus ce mois</span><div class="kpi-icon-box">💰</div></div>
+        <div class="kpi-val">5,2M <span style="font-size:14px;color:var(--muted);font-weight:400;">ASC</span></div>
+        <div class="kpi-delta delta-up">▲ +15.7% <span class="kpi-vs">vs mars 2025</span></div>
+        <svg width="100%" height="28" viewBox="0 0 200 28" style="margin-top:10px;"><polyline points="0,24 30,20 60,18 90,16 120,12 150,9 180,5 200,2" fill="none" stroke="rgba(255,179,0,0.5)" stroke-width="1.5"/><polyline points="0,24 30,20 60,18 90,16 120,12 150,9 180,5 200,2 200,28 0,28" fill="rgba(255,179,0,0.07)" stroke="none"/></svg>
+      </div>
+      <div class="kpi-card kpi-red">
+        <div class="kpi-head"><span class="kpi-label">Signalements actifs</span><div class="kpi-icon-box">🚩</div></div>
+        <div class="kpi-val">12</div>
+        <div class="kpi-delta delta-down">▼ -4 <span class="kpi-vs">aujourd'hui</span></div>
+        <svg width="100%" height="28" viewBox="0 0 200 28" style="margin-top:10px;"><rect x="10" y="8" width="14" height="18" fill="rgba(255,68,68,0.4)" rx="2"/><rect x="30" y="14" width="14" height="12" fill="rgba(255,68,68,0.3)" rx="2"/><rect x="50" y="6" width="14" height="20" fill="rgba(255,68,68,0.5)" rx="2"/><rect x="70" y="16" width="14" height="10" fill="rgba(255,68,68,0.3)" rx="2"/><rect x="90" y="10" width="14" height="16" fill="rgba(255,68,68,0.4)" rx="2"/><rect x="110" y="18" width="14" height="8" fill="rgba(255,68,68,0.2)" rx="2"/><rect x="130" y="20" width="14" height="6" fill="rgba(255,68,68,0.15)" rx="2"/></svg>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-head"><span class="kpi-label">Formations actives</span><div class="kpi-icon-box">🎓</div></div>
+        <div class="kpi-val">247</div>
+        <div class="kpi-delta delta-up">▲ +23 <span class="kpi-vs">ce mois</span></div>
+        <svg width="100%" height="28" viewBox="0 0 200 28" style="margin-top:10px;"><rect x="10" y="14" width="14" height="12" fill="rgba(41,182,246,0.3)" rx="2"/><rect x="30" y="10" width="14" height="16" fill="rgba(41,182,246,0.35)" rx="2"/><rect x="50" y="16" width="14" height="10" fill="rgba(41,182,246,0.25)" rx="2"/><rect x="70" y="8" width="14" height="18" fill="rgba(41,182,246,0.4)" rx="2"/><rect x="90" y="5" width="14" height="21" fill="rgba(41,182,246,0.5)" rx="2"/><rect x="110" y="3" width="14" height="23" fill="rgba(41,182,246,0.55)" rx="2"/></svg>
+      </div>
+    </div>
+
+    <!-- KPI 2 -->
+    <div class="metric-grid">
+      <div class="metric-card"><div class="metric-icon mi-green">📈</div><div><div class="metric-lbl">Inscrits aujourd'hui</div><div class="metric-val mv-green">+284</div></div></div>
+      <div class="metric-card"><div class="metric-icon mi-red">🏟️</div><div><div class="metric-lbl">Événements en cours</div><div class="metric-val mv-red">18</div></div></div>
+      <div class="metric-card"><div class="metric-icon mi-blue">🎬</div><div><div class="metric-lbl">Vidéos uploadées</div><div class="metric-val mv-blue">1 847</div></div></div>
+      <div class="metric-card"><div class="metric-icon mi-gold">🏅</div><div><div class="metric-lbl">Badges distribués</div><div class="metric-val mv-gold">3 291</div></div></div>
+    </div>
+
+    <!-- Chart + Feed -->
+    <div class="row-6040">
+      <div class="sc">
+        <div class="sc-head">
+          <div><div class="sc-title">Évolution de la plateforme</div><div class="sc-sub">Inscriptions et revenus · 7 derniers mois</div></div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted2);"><span style="width:8px;height:8px;background:var(--green);border-radius:2px;display:inline-block;"></span>Inscriptions</div>
+            <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted2);"><span style="width:8px;height:8px;background:var(--gold);border-radius:2px;display:inline-block;"></span>Revenus</div>
+            <span style="font-size:10px;color:var(--muted);cursor:pointer;">30j ▾</span>
+          </div>
+        </div>
+        <div class="sc-body" style="padding:16px;">
+          <svg width="100%" height="185" viewBox="0 0 560 185" preserveAspectRatio="none">
+            <line x1="0" y1="155" x2="560" y2="155" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="0" y1="115" x2="560" y2="115" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="0" y1="75" x2="560" y2="75" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="0" y1="35" x2="560" y2="35" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <text x="2" y="159" font-size="9" fill="#5a6478">0</text>
+            <text x="2" y="119" font-size="9" fill="#5a6478">10k</text>
+            <text x="2" y="79" font-size="9" fill="#5a6478">20k</text>
+            <text x="2" y="39" font-size="9" fill="#5a6478">30k</text>
+            <!-- Oct --> <rect x="40" y="100" width="24" height="55" rx="4" fill="#00E676" opacity=".85"/><rect x="66" y="126" width="24" height="29" rx="4" fill="#FFB300" opacity=".8"/>
+            <!-- Nov --> <rect x="118" y="88" width="24" height="67" rx="4" fill="#00E676" opacity=".85"/><rect x="144" y="118" width="24" height="37" rx="4" fill="#FFB300" opacity=".8"/>
+            <!-- Dec --> <rect x="196" y="70" width="24" height="85" rx="4" fill="#00E676" opacity=".85"/><rect x="222" y="104" width="24" height="51" rx="4" fill="#FFB300" opacity=".8"/>
+            <!-- Jan --> <rect x="274" y="78" width="24" height="77" rx="4" fill="#00E676" opacity=".85"/><rect x="300" y="110" width="24" height="45" rx="4" fill="#FFB300" opacity=".8"/>
+            <!-- Feb --> <rect x="352" y="52" width="24" height="103" rx="4" fill="#00E676" opacity=".88"/><rect x="378" y="82" width="24" height="73" rx="4" fill="#FFB300" opacity=".85"/>
+            <!-- Mar --> <rect x="430" y="22" width="24" height="133" rx="4" fill="#00E676" opacity=".92"/><rect x="456" y="46" width="24" height="109" rx="4" fill="#FFB300" opacity=".88"/>
+            <!-- Avr --> <rect x="508" y="8" width="24" height="147" rx="4" fill="#00E676"/><rect x="532" y="30" width="24" height="125" rx="4" fill="#FFB300" opacity=".9"/>
+            <text x="52" y="174" font-size="9" fill="#5a6478" text-anchor="middle">Oct</text>
+            <text x="130" y="174" font-size="9" fill="#5a6478" text-anchor="middle">Nov</text>
+            <text x="208" y="174" font-size="9" fill="#5a6478" text-anchor="middle">Déc</text>
+            <text x="286" y="174" font-size="9" fill="#5a6478" text-anchor="middle">Jan</text>
+            <text x="364" y="174" font-size="9" fill="#5a6478" text-anchor="middle">Fév</text>
+            <text x="442" y="174" font-size="9" fill="#5a6478" text-anchor="middle">Mar</text>
+            <text x="520" y="174" font-size="9" fill="#5a6478" text-anchor="middle">Avr</text>
+          </svg>
+        </div>
+      </div>
+      <div class="sc">
+        <div class="sc-head"><div><div class="sc-title">Activité en temps réel</div><div class="sc-sub">Dernières actions sur la plateforme</div></div><span class="sc-link">Tout voir</span></div>
+        <div class="sc-body" style="padding:8px 14px;">
+          <div class="act-item"><div class="act-dot" style="background:rgba(0,230,118,0.12);">🏅</div><div class="act-text"><strong>Kofi Mensah</strong> a obtenu sa certification Joueur Pro<div class="act-tag">🇬🇭 Ghana · Académie</div></div><div class="act-time">2min</div></div>
+          <div class="act-item"><div class="act-dot" style="background:rgba(41,182,246,0.12);">🏟️</div><div class="act-text">Nouvel événement publié : <strong>Tournoi U21</strong><div class="act-tag">🇨🇮 Côte d'Ivoire · 100 places</div></div><div class="act-time">4min</div></div>
+          <div class="act-item"><div class="act-dot" style="background:rgba(255,68,68,0.12);">🚩</div><div class="act-text">Signalement reçu · profil <strong>User #4821</strong><div class="act-tag" style="color:var(--red);">Contenu inapproprié · En attente</div></div><div class="act-time">15min</div></div>
+          <div class="act-item"><div class="act-dot" style="background:rgba(255,179,0,0.12);">💸</div><div class="act-text">Retrait demandé par <strong>Amadou Diallo</strong><div class="act-tag">75 000 FCFA · Orange Money</div></div><div class="act-time">22min</div></div>
+          <div class="act-item"><div class="act-dot" style="background:rgba(171,71,188,0.12);">📚</div><div class="act-text">Nouvelle formation soumise par <strong>Dr. Fatou Ndiaye</strong><div class="act-tag">Nutrition Sportive · En révision</div></div><div class="act-time">41min</div></div>
+          <div class="act-item"><div class="act-dot" style="background:rgba(0,230,118,0.12);">🎉</div><div class="act-text"><strong>284 nouvelles inscriptions</strong> aujourd'hui<div class="act-tag" style="color:var(--green);">Record journalier battu 🔥</div></div><div class="act-time">1h</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table + Geo -->
+    <div class="row-6040">
+      <div class="sc">
+        <div class="sc-head"><div><div class="sc-title">Derniers utilisateurs inscrits</div><div class="sc-sub">284 inscriptions aujourd'hui</div></div><div style="display:flex;gap:6px;"><button class="tb-btn">🔽 Filtrer</button><button class="tb-btn primary" onclick="showPage('users')">Voir tous</button></div></div>
+        <table class="tbl">
+          <thead><tr><th>Utilisateur</th><th>Profil</th><th>Pays</th><th>Statut</th><th>Score</th><th>Inscription</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><div class="u-cell"><div class="u-av" style="background:var(--green);">K</div><div><div class="u-name">Kofi Mensah</div><div class="u-email">kofi.mensah@gmail.com</div></div></div></td><td><span class="bx bx-blue">⚽ Joueur Pro</span></td><td>🇬🇭 Ghana</td><td><span class="bx bx-green">● Actif</span></td><td><div class="score-wrap"><div class="score-bar"><div class="score-fill" style="width:87%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">87</span></div></td><td style="white-space:nowrap;">Il y a 2h</td><td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-del">🗑</button></div></td></tr>
+            <tr><td><div class="u-cell"><div class="u-av" style="background:#FFB300;">F</div><div><div class="u-name">Fatou Diallo</div><div class="u-email">fatou.diallo@gmail.com</div></div></div></td><td><span class="bx bx-purple">🎨 Créateur</span></td><td>🇸🇳 Sénégal</td><td><span class="bx bx-green">● Actif</span></td><td><div class="score-wrap"><div class="score-bar"><div class="score-fill" style="width:72%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">72</span></div></td><td>Il y a 5h</td><td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-del">🗑</button></div></td></tr>
+            <tr><td><div class="u-cell"><div class="u-av" style="background:#FF7043;color:#fff;">Y</div><div><div class="u-name">Youssef Bah</div><div class="u-email">@youssef.bah</div></div></div></td><td><span class="bx bx-gold">🏛️ Club</span></td><td>🇨🇮 Côte d'Ivoire</td><td><span class="bx bx-grey">○ Inactif</span></td><td><div class="score-wrap"><div class="score-bar"><div class="score-fill med" style="width:43%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">43</span></div></td><td>Il y a 1j</td><td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-warn">⚠️</button></div></td></tr>
+            <tr><td><div class="u-cell"><div class="u-av" style="background:#29B6F6;color:#fff;">N</div><div><div class="u-name">Nadia Essomba</div><div class="u-email">@nadia.essomba</div></div></div></td><td><span class="bx bx-orange">🏃 Coach</span></td><td>🇨🇲 Cameroun</td><td><span class="bx bx-green">● Actif</span></td><td><div class="score-wrap"><div class="score-bar"><div class="score-fill" style="width:91%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">91</span></div></td><td>Il y a 6h</td><td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-del">🗑</button></div></td></tr>
+            <tr><td><div class="u-cell"><div class="u-av" style="background:#AB47BC;color:#fff;">A</div><div><div class="u-name">Amara Touré</div><div class="u-email">@amara.toure</div></div></div></td><td><span class="bx bx-green">⚽ Joueur</span></td><td>🇲🇱 Mali</td><td><span class="bx bx-red">⚠ Signalé</span></td><td><div class="score-wrap"><div class="score-bar"><div class="score-fill low" style="width:28%"></div></div><span style="font-size:10px;color:var(--red);font-weight:700;">28</span></div></td><td>Il y a 3j</td><td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-warn">⚠️</button><button class="act-btn ab-del">🗑</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="sc">
+          <div class="sc-head"><div><div class="sc-title">Répartition géographique</div><div class="sc-sub">Top pays · utilisateurs actifs</div></div></div>
+          <div class="sc-body">
+            <div style="background:var(--card2);border-radius:10px;height:78px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+              <svg width="100%" height="78" viewBox="0 0 300 78">
+                <text x="50%" y="44" text-anchor="middle" font-size="22" fill="rgba(255,255,255,0.04)" font-family="sans-serif" font-weight="900">AFRIQUE</text>
+                <circle cx="128" cy="30" r="6" fill="rgba(0,230,118,0.55)"/><text x="136" y="33" font-size="8" fill="rgba(255,255,255,0.35)">CI</text>
+                <circle cx="98" cy="24" r="5" fill="rgba(0,230,118,0.45)"/><text x="106" y="27" font-size="8" fill="rgba(255,255,255,0.35)">SN</text>
+                <circle cx="154" cy="38" r="4.5" fill="rgba(0,230,118,0.4)"/><text x="161" y="41" font-size="8" fill="rgba(255,255,255,0.35)">GH</text>
+                <circle cx="162" cy="26" r="3.5" fill="rgba(0,230,118,0.3)"/><text x="168" y="29" font-size="8" fill="rgba(255,255,255,0.35)">CM</text>
+                <circle cx="102" cy="42" r="3" fill="rgba(0,230,118,0.25)"/><text x="108" y="45" font-size="8" fill="rgba(255,255,255,0.35)">ML</text>
+              </svg>
+            </div>
+            <div class="geo-row"><span class="geo-flag">🇨🇮</span><span class="geo-name">Côte d'Ivoire</span><div class="geo-track"><div class="geo-fill" style="width:78%"></div></div><span class="geo-pct">78%</span></div>
+            <div class="geo-row"><span class="geo-flag">🇸🇳</span><span class="geo-name">Sénégal</span><div class="geo-track"><div class="geo-fill" style="width:62%"></div></div><span class="geo-pct">62%</span></div>
+            <div class="geo-row"><span class="geo-flag">🇬🇭</span><span class="geo-name">Ghana</span><div class="geo-track"><div class="geo-fill" style="width:54%"></div></div><span class="geo-pct">54%</span></div>
+            <div class="geo-row"><span class="geo-flag">🇨🇲</span><span class="geo-name">Cameroun</span><div class="geo-track"><div class="geo-fill" style="width:41%"></div></div><span class="geo-pct">41%</span></div>
+            <div class="geo-row"><span class="geo-flag">🇲🇱</span><span class="geo-name">Mali</span><div class="geo-track"><div class="geo-fill" style="width:28%"></div></div><span class="geo-pct">28%</span></div>
+          </div>
+        </div>
+        <div class="sc">
+          <div class="sc-head"><div class="sc-title">Alertes système</div><span style="background:rgba(255,68,68,0.12);color:var(--red);font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;">12 alertes</span></div>
+          <div class="sc-body">
+            <div class="alert-item"><div class="alert-dot" style="background:var(--red);"></div><div class="alert-body"><strong>5 retraits</strong> en attente · 325 000 FCFA · Urgent</div><span class="alert-action aa-red">Traiter</span></div>
+            <div class="alert-item"><div class="alert-dot" style="background:var(--gold);"></div><div class="alert-body"><strong>3 formations</strong> en attente de validation</div><span class="alert-action aa-gold">Réviser</span></div>
+            <div class="alert-item"><div class="alert-dot" style="background:var(--blue);"></div><div class="alert-body"><strong>8 demandes</strong> de certification · Délai : 24h</div><span class="alert-action aa-blue">Voir</span></div>
+            <div class="alert-item"><div class="alert-dot" style="background:var(--muted);"></div><div class="alert-body">API paiement <strong>latence élevée</strong> ~240ms</div><span class="alert-action" style="color:var(--muted2);font-size:10px;font-weight:700;padding:3px 8px;background:var(--card);border-radius:4px;">Logs</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- end dashboard -->
+
+
+<!-- ══ PAGE FINANCE ══ -->
+<div class="page" id="page-finance">
+  <div class="page-header">
+    <div><div class="ph-title">Finances &amp; Revenus</div><div class="ph-sub">Mars 2026</div></div>
+    <div class="ph-spacer"></div>
+    <button class="tb-btn">📥 Exporter PDF</button>
+    <button class="tb-btn primary">+ Nouveau retrait</button>
+    <div class="ph-icon" style="position:relative;">🔔<span class="ph-notif">2</span></div>
+    <div style="width:34px;height:34px;background:linear-gradient(135deg,#7C3AED,#EC4899);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;">SA</div>
+  </div>
+  <div class="page-body">
+
+    <!-- Hero revenue -->
+    <div style="background:linear-gradient(135deg,#061510,#0a1e14);border:1px solid rgba(0,230,118,0.15);border-radius:14px;padding:18px 20px;">
+      <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Revenu total plateforme · 01 Février 2026</div>
+      <div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--green);line-height:1.1;">5 241 800 <span style="font-size:20px;color:var(--muted2);">ASC</span></div>
+      <div style="display:flex;gap:6px;margin-top:6px;"><span class="bx bx-green">▲ +15.3% ce mois</span><span class="bx bx-blue">● 1 Mois USD</span></div>
+    </div>
+
+    <div class="rev-grid">
+      <div class="rev-card main"><div class="rev-lbl">Revenus abonnements</div><div class="rev-val rv-xl rv-green">24,8M</div><div class="rev-delta delta-up">▲ +8.2% vs mars</div></div>
+      <div class="rev-card"><div class="rev-lbl">Transactions totales</div><div class="rev-val rv-xl">1 048 360</div><div class="rev-delta" style="color:var(--muted);">Ce mois</div></div>
+      <div class="rev-card"><div class="rev-lbl">Commissions plateforme</div><div class="rev-val rv-xl">842 500</div><div class="rev-delta delta-down">▼ -2.1%</div></div>
+      <div class="rev-card"><div class="rev-lbl">Retraits traités</div><div class="rev-val rv-xl" style="color:var(--gold);">3 847 000</div><div class="rev-delta" style="color:var(--muted);">FCFA ce mois</div></div>
+    </div>
+    <div class="rev-grid">
+      <div class="rev-card"><div class="rev-lbl">Joueurs Pro</div><div class="rev-val rv-lg">1 624 400</div></div>
+      <div class="rev-card"><div class="rev-lbl">Formations</div><div class="rev-val rv-lg">580 400</div></div>
+      <div class="rev-card"><div class="rev-lbl">Publicités</div><div class="rev-val rv-lg">190 000</div></div>
+      <div class="rev-card"><div class="rev-lbl">Partenariats</div><div class="rev-val rv-lg">842 500</div></div>
+    </div>
+
+    <div class="row-6040">
+      <!-- Line chart -->
+      <div class="sc">
+        <div class="sc-head"><div><div class="sc-title">Évolution des revenus</div><div class="sc-sub">6 derniers mois</div></div><div style="display:flex;gap:6px;"><span style="font-size:10px;padding:3px 8px;border-radius:5px;background:rgba(0,230,118,0.1);color:var(--green);font-weight:700;cursor:pointer;">Mois</span><span style="font-size:10px;padding:3px 8px;border-radius:5px;color:var(--muted);cursor:pointer;">Trim.</span><span style="font-size:10px;padding:3px 8px;border-radius:5px;color:var(--muted);cursor:pointer;">1 An</span></div></div>
+        <div class="sc-body">
+          <svg width="100%" height="175" viewBox="0 0 500 175" preserveAspectRatio="none">
+            <defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00E676" stop-opacity="0.22"/><stop offset="100%" stop-color="#00E676" stop-opacity="0.01"/></linearGradient></defs>
+            <line x1="0" y1="145" x2="500" y2="145" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="0" y1="105" x2="500" y2="105" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="0" y1="65" x2="500" y2="65" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <line x1="0" y1="25" x2="500" y2="25" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+            <path d="M0,140 C60,138 80,130 120,122 C160,112 180,100 220,86 C260,70 280,56 320,44 C360,30 400,16 440,8 C460,4 480,3 500,2" fill="none" stroke="#00E676" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M0,140 C60,138 80,130 120,122 C160,112 180,100 220,86 C260,70 280,56 320,44 C360,30 400,16 440,8 C460,4 480,3 500,2 L500,145 L0,145 Z" fill="url(#lg1)"/>
+            <circle cx="0" cy="140" r="3.5" fill="#00E676"/>
+            <circle cx="83" cy="124" r="3.5" fill="#00E676"/>
+            <circle cx="166" cy="104" r="3.5" fill="#00E676"/>
+            <circle cx="249" cy="80" r="3.5" fill="#00E676"/>
+            <circle cx="332" cy="44" r="3.5" fill="#00E676"/>
+            <circle cx="500" cy="2" r="4.5" fill="#00E676"/>
+            <rect x="438" y="-14" width="60" height="16" rx="4" fill="rgba(0,230,118,0.15)" stroke="rgba(0,230,118,0.3)" stroke-width="1"/>
+            <text x="468" y="-3" font-size="8" fill="#00E676" text-anchor="middle" font-weight="700">5,24M ASC</text>
+            <text x="0" y="163" font-size="9" fill="#5a6478">Oct</text>
+            <text x="78" y="163" font-size="9" fill="#5a6478">Nov</text>
+            <text x="158" y="163" font-size="9" fill="#5a6478">Déc</text>
+            <text x="238" y="163" font-size="9" fill="#5a6478">Jan</text>
+            <text x="318" y="163" font-size="9" fill="#5a6478">Fév</text>
+            <text x="488" y="163" font-size="9" fill="#5a6478">Mar</text>
+          </svg>
+        </div>
+      </div>
+      <!-- Donut -->
+      <div class="sc">
+        <div class="sc-head"><div class="sc-title">Répartition des revenus</div></div>
+        <div class="sc-body" style="display:flex;align-items:center;gap:20px;justify-content:center;padding:20px 16px;">
+          <div style="position:relative;width:120px;height:120px;flex-shrink:0;">
+            <svg width="120" height="120" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="14"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#00E676" stroke-width="14" stroke-dasharray="144 289" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#FFB300" stroke-width="14" stroke-dasharray="81 289" stroke-dashoffset="-144" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#29B6F6" stroke-width="14" stroke-dasharray="49 289" stroke-dashoffset="-225" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#AB47BC" stroke-width="14" stroke-dasharray="15 289" stroke-dashoffset="-274" transform="rotate(-90 60 60)"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--text);">5,2M</div><div style="font-size:9px;color:var(--muted);">Total</div></div>
+          </div>
+          <div class="donut-legend">
+            <div class="dl-item"><div class="dl-dot" style="background:var(--green);"></div><span class="dl-name">Abonnements</span><span class="dl-pct">49%</span></div>
+            <div class="dl-item"><div class="dl-dot" style="background:var(--gold);"></div><span class="dl-name">Formations</span><span class="dl-pct">28%</span></div>
+            <div class="dl-item"><div class="dl-dot" style="background:var(--blue);"></div><span class="dl-name">Partenariats</span><span class="dl-pct">17%</span></div>
+            <div class="dl-item"><div class="dl-dot" style="background:var(--purple);"></div><span class="dl-name">Publicités</span><span class="dl-pct">6%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-half">
+      <!-- Withdrawals -->
+      <div class="sc">
+        <div class="sc-head"><div><div class="sc-title">Retraits en attente</div><div class="sc-sub">5 demandes · <span style="color:var(--red);">Urgent</span></div></div><span class="sc-link">Tout voir</span></div>
+        <div class="sc-body">
+          <div class="withdrawal-item"><div class="u-av" style="background:linear-gradient(135deg,#FFB300,#FF8F00);width:32px;height:32px;border-radius:8px;font-size:12px;">A</div><div class="wi-info"><div class="wi-name">Amadou Diallo</div><div class="wi-sub">@amadou.diallo · Orange Money</div></div><div class="wi-amount">75 000 ASC</div><span class="wi-badge wi-urgent">Urgent</span></div>
+          <div class="withdrawal-item"><div class="u-av" style="background:var(--green);width:32px;height:32px;border-radius:8px;font-size:12px;">K</div><div class="wi-info"><div class="wi-name">Kofi Mensah</div><div class="wi-sub">@kofi.mensah · Wave</div></div><div class="wi-amount">50 000 ASC</div><span class="wi-badge wi-pending">En attente</span></div>
+          <div class="withdrawal-item"><div class="u-av" style="background:#29B6F6;color:#fff;width:32px;height:32px;border-radius:8px;font-size:12px;">F</div><div class="wi-info"><div class="wi-name">Fatou Ndiaye</div><div class="wi-sub">@fatou.ndiaye · MTN Money</div></div><div class="wi-amount">25 000 ASC</div><span class="wi-badge wi-pending">En attente</span></div>
+          <div class="withdrawal-item"><div class="u-av" style="background:#AB47BC;color:#fff;width:32px;height:32px;border-radius:8px;font-size:12px;">M</div><div class="wi-info"><div class="wi-name">Moussa Kaboré</div><div class="wi-sub">@moussa.kabore · Orange Money</div></div><div class="wi-amount">100 000 ASC</div><span class="wi-badge wi-urgent">Urgent</span></div>
+          <div class="withdrawal-item"><div class="u-av" style="background:#29B6F6;color:#fff;width:32px;height:32px;border-radius:8px;font-size:12px;">N</div><div class="wi-info"><div class="wi-name">Nadia Essomba</div><div class="wi-sub">@nadia.essomba · Moov Money</div></div><div class="wi-amount">599 900 ASC</div><span class="wi-badge wi-urgent">Urgent</span></div>
+        </div>
+      </div>
+      <!-- Transactions -->
+      <div class="sc">
+        <div class="sc-head"><div class="sc-title">Transactions récentes</div><span class="sc-link">Tout voir</span></div>
+        <table class="tbl">
+          <thead><tr><th>Date</th><th>Type</th><th>Utilisateur</th><th>Montant</th><th>Statut</th></tr></thead>
+          <tbody>
+            <tr><td style="white-space:nowrap;">Auj. 14:32</td><td><span class="bx bx-blue">Abonnement</span></td><td style="color:var(--text);">@kofi.m</td><td style="color:var(--green);font-weight:700;">+50 000</td><td><span class="bx bx-green">✓ Complété</span></td></tr>
+            <tr><td>Auj. 13:11</td><td><span class="bx bx-gold">Formation</span></td><td style="color:var(--text);">@fatou.d</td><td style="color:var(--green);font-weight:700;">+15 000</td><td><span class="bx bx-green">✓ Complété</span></td></tr>
+            <tr><td>Auj. 11:05</td><td><span class="bx bx-red">Retrait</span></td><td style="color:var(--text);">@amadou.d</td><td style="color:var(--red);font-weight:700;">-75 000</td><td><span class="bx bx-gold">⏳ En attente</span></td></tr>
+            <tr><td>Hier</td><td><span class="bx bx-purple">Partenariat</span></td><td style="color:var(--text);">@club.abj</td><td style="color:var(--green);font-weight:700;">+200 000</td><td><span class="bx bx-green">✓ Complété</span></td></tr>
+            <tr><td>Hier</td><td><span class="bx bx-red">Retrait</span></td><td style="color:var(--text);">@nadia.e</td><td style="color:var(--red);font-weight:700;">-599 900</td><td><span class="bx bx-grey">● Bloqué</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div><!-- end finance -->
+
+
+<!-- ══ PAGE USERS ══ -->
+<div class="page" id="page-users">
+  <div class="page-header">
+    <div><div class="ph-title">Gestion des Utilisateurs</div><div class="ph-sub">48 291 comptes actifs sur la plateforme</div></div>
+    <div class="ph-spacer"></div>
+    <div class="ph-search">🔍 <span>Rechercher un utilisateur...</span></div>
+    <div class="ph-icon" style="position:relative;">🔔<span class="ph-notif">4</span></div>
+    <div style="width:34px;height:34px;background:linear-gradient(135deg,#7C3AED,#EC4899);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;">SA</div>
+  </div>
+  <div class="page-body">
+
+    <div class="u-stats-grid">
+      <div class="ustat"><div class="ustat-val">48 291</div><div class="ustat-lbl">Total inscrits</div></div>
+      <div class="ustat"><div class="ustat-val green">31 847</div><div class="ustat-lbl">Actifs ce mois</div></div>
+      <div class="ustat"><div class="ustat-val">8 412</div><div class="ustat-lbl">Comptes Pro</div></div>
+      <div class="ustat"><div class="ustat-val red">34</div><div class="ustat-lbl">Signalés</div></div>
+      <div class="ustat"><div class="ustat-val green">+284</div><div class="ustat-lbl">Aujourd'hui</div></div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div class="filter-bar">
+        <button class="ftab active">Tous (48 291)</button>
+        <button class="ftab">⚽ Joueurs</button>
+        <button class="ftab">🏃 Coaches</button>
+        <button class="ftab">🎨 Créateurs</button>
+        <button class="ftab">🏛️ Clubs</button>
+        <button class="ftab">🔍 Scouts</button>
+        <button class="ftab ftab-red">⚠ Signalés (34)</button>
+        <button class="ftab">Tous les pays ▾</button>
+        <button class="ftab">Tous les statuts ▾</button>
+        <button class="ftab">Trier : Récent ▾</button>
+      </div>
+      <div style="display:flex;gap:6px;"><button class="tb-btn">📤 Exporter CSV</button><button class="tb-btn primary">+ Inviter</button></div>
+    </div>
+
+    <div class="users-wrap">
+      <div class="users-table-wrap">
+        <div class="toolbar">
+          <span style="font-size:11px;color:var(--muted2);">3 sélectionnés</span>
+          <button class="tb-btn">Actions groupées ▾</button>
+          <div class="tb-spacer"></div>
+          <span style="font-size:11px;color:var(--muted);">10 / page</span>
+        </div>
+        <div class="sc">
+          <table class="tbl">
+            <thead>
+              <tr><th style="width:30px;"><div class="cb checked">✓</div></th><th>Utilisateur ↑</th><th>Profil</th><th>Pays</th><th>Statut</th><th>Score ↓</th><th>Formations</th><th>Abonnement</th><th>Inscription</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              <tr style="cursor:pointer;" onclick="selectUser('kofi')">
+                <td><div class="cb checked">✓</div></td>
+                <td><div class="u-cell"><div class="u-av" style="background:var(--green);">K</div><div><div class="u-name">Kofi Mensah</div><div class="u-email">kofi.mensah@gmail.com</div></div></div></td>
+                <td><span class="bx bx-blue">⚽ Joueur Pro</span></td><td>🇬🇭 Ghana</td>
+                <td><span class="bx bx-green">● Actif</span></td>
+                <td><div class="score-wrap"><div class="score-bar"><div class="score-fill" style="width:87%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">87</span></div></td>
+                <td>3 complétées</td><td><span class="bx bx-green">Elite 30€</span></td><td style="white-space:nowrap;">15 jan 2026</td>
+                <td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-del">🗑</button></div></td>
+              </tr>
+              <tr style="cursor:pointer;" onclick="selectUser('fatou')">
+                <td><div class="cb checked">✓</div></td>
+                <td><div class="u-cell"><div class="u-av" style="background:#FFB300;">F</div><div><div class="u-name">Fatou Diallo</div><div class="u-email">fatou.diallo@gmail.com</div></div></div></td>
+                <td><span class="bx bx-purple">🎨 Créateur</span></td><td>🇸🇳 Sénégal</td>
+                <td><span class="bx bx-green">● Actif</span></td>
+                <td><div class="score-wrap"><div class="score-bar"><div class="score-fill" style="width:72%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">72</span></div></td>
+                <td>1 complétée</td><td><span class="bx bx-grey">Basic 5€</span></td><td>3 nov 2026</td>
+                <td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-del">🗑</button></div></td>
+              </tr>
+              <tr style="cursor:pointer;">
+                <td><div class="cb"></div></td>
+                <td><div class="u-cell"><div class="u-av" style="background:#FF7043;color:#fff;">Y</div><div><div class="u-name">Youssef Bah</div><div class="u-email">@youssef.bah</div></div></div></td>
+                <td><span class="bx bx-gold">🏛️ Club</span></td><td>🇨🇮 Côte d'Ivoire</td>
+                <td><span class="bx bx-grey">○ Inactif</span></td>
+                <td><div class="score-wrap"><div class="score-bar"><div class="score-fill med" style="width:43%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">43</span></div></td>
+                <td>0 complétée</td><td><span class="bx bx-grey">Gratuit</span></td><td>18 jan 2026</td>
+                <td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-warn">⚠️</button></div></td>
+              </tr>
+              <tr style="cursor:pointer;">
+                <td><div class="cb"></div></td>
+                <td><div class="u-cell"><div class="u-av" style="background:#29B6F6;color:#fff;">N</div><div><div class="u-name">Nadia Essomba</div><div class="u-email">nadia.essomba@gmail.com</div></div></div></td>
+                <td><span class="bx bx-orange">🏃 Coach</span></td><td>🇨🇲 Cameroun</td>
+                <td><span class="bx bx-green">● Actif</span></td>
+                <td><div class="score-wrap"><div class="score-bar"><div class="score-fill" style="width:91%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">91</span></div></td>
+                <td>5 complétées</td><td><span class="bx bx-blue">Advanced 15€</span></td><td>28 jan 2026</td>
+                <td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-del">🗑</button></div></td>
+              </tr>
+              <tr style="cursor:pointer;">
+                <td><div class="cb checked">✓</div></td>
+                <td><div class="u-cell"><div class="u-av" style="background:#AB47BC;color:#fff;">A</div><div><div class="u-name">Amara Touré</div><div class="u-email">amara.toure@gmail.com</div></div></div></td>
+                <td><span class="bx bx-green">⚽ Joueur</span></td><td>🇲🇱 Mali</td>
+                <td><span class="bx bx-red">⚠ Signalé</span></td>
+                <td><div class="score-wrap"><div class="score-bar"><div class="score-fill low" style="width:28%"></div></div><span style="font-size:10px;color:var(--red);font-weight:700;">28</span></div></td>
+                <td>0 complétée</td><td><span class="bx bx-grey">Gratuit</span></td><td>10 mar 2026</td>
+                <td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-warn">⚠️</button><button class="act-btn ab-del">🗑</button></div></td>
+              </tr>
+              <tr style="cursor:pointer;">
+                <td><div class="cb"></div></td>
+                <td><div class="u-cell"><div class="u-av" style="background:linear-gradient(135deg,#7C3AED,#5E35B1);color:#fff;">M</div><div><div class="u-name">Moussa Kaboré</div><div class="u-email">moussa.kabore@gmail.com</div></div></div></td>
+                <td><span class="bx bx-blue">⚽ Joueur Pro</span></td><td>🇧🇫 Burkina Faso</td>
+                <td><span class="bx bx-green">● Actif</span></td>
+                <td><div class="score-wrap"><div class="score-bar"><div class="score-fill" style="width:78%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">78</span></div></td>
+                <td>2 complétées</td><td><span class="bx bx-green">Elite 30€</span></td><td>22 nov 2026</td>
+                <td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-del">🗑</button></div></td>
+              </tr>
+              <tr style="cursor:pointer;">
+                <td><div class="cb"></div></td>
+                <td><div class="u-cell"><div class="u-av" style="background:linear-gradient(135deg,#0097A7,#006064);color:#fff;">I</div><div><div class="u-name">Ibrahim Sawadogo</div><div class="u-email">ibrahim.s@gmail.com</div></div></div></td>
+                <td><span class="bx bx-purple">🔍 Scout</span></td><td>🇧🇯 Bénin</td>
+                <td><span class="bx bx-green">● Actif</span></td>
+                <td><div class="score-wrap"><div class="score-bar"><div class="score-fill" style="width:65%"></div></div><span style="font-size:10px;color:var(--text);font-weight:700;">65</span></div></td>
+                <td>—</td><td><span class="bx bx-blue">Advanced 15€</span></td><td>5 mar 2026</td>
+                <td><div class="act-btns"><button class="act-btn ab-view">👁</button><button class="act-btn ab-edit">✏️</button><button class="act-btn ab-del">🗑</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <span class="pg-info">Affichage de 1 - 10 sur 48 291 utilisateurs</span>
+            <div class="pg-btns">
+              <button class="pg-btn">‹</button>
+              <button class="pg-btn active">1</button>
+              <button class="pg-btn">2</button>
+              <button class="pg-btn">3</button>
+              <span style="color:var(--muted);font-size:11px;padding:0 4px;">…</span>
+              <button class="pg-btn">4 820</button>
+              <button class="pg-btn">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Panel -->
+      <div class="udp" id="user-detail-panel">
+        <div class="udp-head">
+          <span class="udp-head-title">Détail utilisateur</span>
+          <div class="udp-close" onclick="document.getElementById('user-detail-panel').style.display='none'">✕</div>
+        </div>
+        <div class="udp-body">
+          <div class="udp-av" id="udp-av" style="background:var(--green);">K</div>
+          <div class="udp-name" id="udp-name">Kofi Mensah</div>
+          <div class="udp-handle" id="udp-handle">@kofi.mensah &nbsp;·&nbsp; 🇬🇭 Ghana</div>
+          <div class="udp-badges">
+            <span class="bx bx-blue">⚽ Joueur Pro</span>
+            <span class="bx bx-green">● Actif</span>
+            <span class="bx bx-gold">Elite 30€/mois</span>
+            <span class="bx bx-green">✓ Certifié</span>
+          </div>
+          <div class="udp-grid">
+            <div class="udp-stat"><div class="udp-stat-lbl">Score</div><div class="udp-stat-val green">87 / 100</div></div>
+            <div class="udp-stat"><div class="udp-stat-lbl">Inscrit depuis</div><div class="udp-stat-val">15 jan 2026</div></div>
+            <div class="udp-stat"><div class="udp-stat-lbl">Formations</div><div class="udp-stat-val">3 complétées</div></div>
+            <div class="udp-stat"><div class="udp-stat-lbl">Revenu généré</div><div class="udp-stat-val green">127 500 F</div></div>
+            <div class="udp-stat"><div class="udp-stat-lbl">Vidéos publiées</div><div class="udp-stat-val">47</div></div>
+            <div class="udp-stat"><div class="udp-stat-lbl">Abonnés</div><div class="udp-stat-val">2 841</div></div>
+          </div>
+          <div class="udp-section-lbl">Activité récente</div>
+          <div style="margin-bottom:12px;">
+            <div class="udp-act-item"><span style="font-size:13px;">🏅</span>Certification Joueur Pro obtenue<span class="udp-act-time">il y a 2h</span></div>
+            <div class="udp-act-item"><span style="font-size:13px;">💸</span>Retrait 50 000 FCFA · Orange Money<span class="udp-act-time">il y a 5</span></div>
+            <div class="udp-act-item"><span style="font-size:13px;">🎬</span>Vidéo publiée — 48k vues<span class="udp-act-time">il y a 6</span></div>
+          </div>
+          <div class="udp-actions">
+            <button class="udp-btn udp-green">💬 Envoyer un message</button>
+            <button class="udp-btn udp-outline">✏️ Modifier le profil</button>
+            <button class="udp-btn udp-outline">⭐ Gérer l'abonnement</button>
+            <button class="udp-btn udp-red">⊘ Suspendre le compte</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- end users -->
+
+
+<!-- ══ PAGE MODERATION ══ -->
+<div class="page" id="page-moderation">
+  <div class="page-header"><div><div class="ph-title">Modération</div><div class="ph-sub">Gestion des signalements et contenus</div></div><div class="ph-spacer"></div><span class="ph-badge ph-badge-blue">34 signalements actifs</span></div>
+  <div class="page-body" style="align-items:center;justify-content:center;"><div style="text-align:center;opacity:.35;"><div style="font-size:52px;margin-bottom:12px;">🛡️</div><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;">Module Modération</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">En construction...</div></div></div>
+</div>
+
+<!-- ══ PAGE FORMATIONS ══ -->
+<div class="page" id="page-formations">
+  <div class="page-header"><div><div class="ph-title">Formations</div><div class="ph-sub">247 formations actives sur la plateforme</div></div><div class="ph-spacer"></div><button class="tb-btn primary">+ Nouvelle formation</button></div>
+  <div class="page-body" style="align-items:center;justify-content:center;"><div style="text-align:center;opacity:.35;"><div style="font-size:52px;margin-bottom:12px;">🎓</div><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;">Module Formations</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">En construction...</div></div></div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+const pages = ['dashboard','finance','users','moderation','formations'];
+function showPage(id) {
+  pages.forEach(p => {
+    document.getElementById('page-' + p).classList.toggle('active', p === id);
+    const btn = document.getElementById('sb-' + p);
+    if (btn) btn.classList.toggle('active', p === id);
+  });
+}
+function selectUser(id) {
+  const panel = document.getElementById('user-detail-panel');
+  panel.style.display = 'flex';
+  if (id === 'fatou') {
+    document.getElementById('udp-av').textContent = 'F';
+    document.getElementById('udp-av').style.background = '#FFB300';
+    document.getElementById('udp-name').textContent = 'Fatou Diallo';
+    document.getElementById('udp-handle').textContent = '@fatou.diallo · 🇸🇳 Sénégal';
+  } else {
+    document.getElementById('udp-av').textContent = 'K';
+    document.getElementById('udp-av').style.background = 'var(--green)';
+    document.getElementById('udp-name').textContent = 'Kofi Mensah';
+    document.getElementById('udp-handle').textContent = '@kofi.mensah · 🇬🇭 Ghana';
+  }
+}
+showPage('dashboard');
+</script>
+</body>
+</html>

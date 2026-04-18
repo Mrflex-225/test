@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AfricaSport Connect — Light Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --g:#1DB954;--g2:#17a347;--gd:rgba(29,185,84,0.1);--gd2:rgba(29,185,84,0.06);
+  --bg:#F4F6F3;--bg2:#FFFFFF;--bg3:#F0F2EF;--bg4:#E8EBE6;
+  --card:#FFFFFF;--card2:#F7F9F6;
+  --border:#E2E8E0;--border2:#D0D8CC;
+  --t:#111613;--t2:#3D4A3A;--t3:#7A8C76;--t4:#B0BEA8;
+  --red:#E53935;--gold:#F59E0B;--blue:#1976D2;
+}
+body{font-family:'Manrope',sans-serif;background:#C8D4C0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;padding:20px 16px 40px;}
+
+/* OUTER */
+.app-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:3px;color:rgba(0,0,0,0.3);text-transform:uppercase;margin-bottom:14px;}
+.outer-nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:500px;margin-bottom:18px;}
+.onav{padding:6px 13px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid rgba(0,0,0,0.15);background:rgba(255,255,255,0.5);color:rgba(0,0,0,0.5);transition:all .2s;}
+.onav:hover{color:var(--g);border-color:var(--g);}
+.onav.on{background:var(--g);color:#fff;border-color:var(--g);}
+
+/* PHONE */
+.phone{width:375px;min-height:812px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(0,0,0,0.08),0 40px 100px rgba(0,0,0,0.25),inset 0 1px 0 rgba(255,255,255,0.8);}
+.phone::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:28px;background:var(--bg);border-radius:0 0 18px 18px;z-index:999;}
+
+/* STATUS BAR */
+.sbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px 0;flex-shrink:0;}
+.stime{font-size:15px;font-weight:700;color:var(--t);}
+.sicons{display:flex;align-items:center;gap:5px;}
+.sbat{width:22px;height:11px;border:1.5px solid rgba(0,0,0,0.4);border-radius:3px;padding:1.5px;display:flex;align-items:center;position:relative;}
+.sbat::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:2.5px;height:5px;background:rgba(0,0,0,0.4);border-radius:1px;}
+.sbat-fill{flex:1;height:100%;background:rgba(0,0,0,0.7);border-radius:1px;}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.content::-webkit-scrollbar{display:none;}
+
+/* SCREEN */
+.scr{display:none;min-height:100%;background:var(--bg);}
+.scr.on{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.scr.on{animation:fadeUp .2s ease;}
+
+/* BOTTOM NAV */
+.bnav{display:flex;align-items:center;justify-content:space-around;background:#fff;border-top:1px solid var(--border);padding:10px 4px 22px;flex-shrink:0;}
+.bni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 10px;color:var(--t3);}
+.bni.on{color:var(--g);}
+.bni svg{width:22px;height:22px;}
+.bni-label{font-size:9px;font-weight:700;}
+
+/* TOP HEADER */
+.page-hdr{display:flex;align-items:center;padding:12px 16px;background:#fff;border-bottom:1px solid var(--border);}
+.back-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--t);cursor:pointer;font-size:18px;margin-right:8px;}
+.page-title{font-size:16px;font-weight:700;color:var(--t);flex:1;text-align:center;}
+.page-hdr-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t2);font-size:18px;}
+
+/* ═══ COMMUNITY PROJECT ═══ */
+.comm-hdr{padding:16px 16px 0;background:#fff;}
+.comm-page-title{font-size:20px;font-weight:800;color:var(--t);font-family:'Syne',sans-serif;margin-bottom:16px;}
+.comm-post{background:#fff;padding:0 16px 14px;}
+.comm-post-hdr{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.comm-av{width:38px;height:38px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex-shrink:0;}
+.comm-name{font-size:13px;font-weight:700;color:var(--t);}
+.comm-time{font-size:11px;color:var(--t3);}
+.comm-text{font-size:13px;color:var(--t2);margin-bottom:10px;line-height:1.5;}
+.comm-media{width:100%;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:10px;}
+.comm-media img{width:100%;height:120px;object-fit:cover;display:block;}
+.comm-acts{display:flex;align-items:center;gap:16px;}
+.comm-act{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--t3);cursor:pointer;}
+.comm-act svg{width:17px;height:17px;}
+.comm-sep{height:8px;background:var(--bg3);}
+.comm-space{background:#fff;padding:16px;}
+.comm-space-title{font-size:17px;font-weight:800;color:var(--t);font-family:'Syne',sans-serif;margin-bottom:14px;}
+.comm-progress-wrap{margin-bottom:16px;}
+.comm-progress-info{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.comm-progress-pct{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--g);}
+.comm-progress-goal{font-size:12px;color:var(--t3);}
+.comm-progress-bar{height:8px;background:var(--bg3);border-radius:99px;overflow:hidden;}
+.comm-progress-fill{height:100%;background:linear-gradient(90deg,var(--g),#17c45e);border-radius:99px;transition:width .6s ease;}
+.comm-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.comm-stat{background:var(--bg3);border-radius:14px;padding:14px;}
+.comm-stat-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--t);}
+.comm-stat-val.green{color:var(--g);}
+.comm-stat-lbl{font-size:11px;color:var(--t3);margin-top:3px;}
+.comm-cta-btn{width:100%;padding:15px;background:var(--g);color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;border:none;border-radius:16px;cursor:pointer;margin-bottom:8px;}
+.comm-share-btn{width:100%;padding:13px;background:transparent;color:var(--g);font-family:'Manrope',sans-serif;font-weight:700;font-size:14px;border:1.5px solid rgba(29,185,84,0.35);border-radius:16px;cursor:pointer;}
+
+/* ═══ PUBLIC PROFILE ═══ */
+.pub-profile{background:#fff;}
+.pub-av-section{display:flex;flex-direction:column;align-items:center;padding:24px 16px 16px;}
+.pub-av{width:88px;height:88px;border-radius:50%;overflow:hidden;background:var(--bg4);margin-bottom:10px;border:3px solid var(--border);}
+.pub-av img{width:100%;height:100%;object-fit:cover;}
+.pub-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--t);margin-bottom:2px;}
+.pub-role{font-size:13px;color:var(--t3);margin-bottom:3px;display:flex;align-items:center;gap:5px;}
+.pub-followers{font-size:12px;color:var(--t3);margin-bottom:14px;}
+.pub-follow-btn{width:100%;padding:13px;background:var(--g);color:#fff;font-weight:800;font-size:15px;border:none;border-radius:14px;cursor:pointer;font-family:'Manrope',sans-serif;margin-bottom:14px;}
+.pub-tags{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:8px;}
+.pub-tag{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;}
+.pub-tag-g{background:var(--gd);color:var(--g);border:1.5px solid rgba(29,185,84,0.25);}
+.pub-tag-dark{background:var(--bg3);color:var(--t2);border:1.5px solid var(--border);}
+.pub-tag-blue{background:rgba(25,118,210,0.08);color:var(--blue);border:1.5px solid rgba(25,118,210,0.2);}
+.pub-sep-line{height:1px;background:var(--border);margin:12px 0;}
+.pub-bio-section{padding:0 16px 14px;}
+.pub-bio-name{font-size:13px;font-weight:700;color:var(--t);}
+.pub-bio-time{font-size:11px;color:var(--t3);margin-bottom:5px;}
+.pub-bio-text{font-size:13px;color:var(--t2);line-height:1.6;}
+.pub-bio-acts{display:flex;gap:12px;margin-top:10px;}
+.pub-bio-act{width:36px;height:36px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t2);}
+.pub-tabs{display:flex;border-bottom:2px solid var(--border);}
+.pub-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;color:var(--t3);border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all .2s;}
+.pub-tab.on{color:var(--g);border-bottom-color:var(--g);}
+.pub-tab svg{width:16px;height:16px;}
+.pub-media-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;}
+.pub-media-item{aspect-ratio:1;overflow:hidden;border-radius:10px;cursor:pointer;}
+.pub-media-item img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.pub-media-item:hover img{transform:scale(1.05);}
+.pub-media-empty{aspect-ratio:1;background:var(--bg3);border-radius:10px;border:1.5px dashed var(--border2);}
+
+/* ═══ EXPORT PDF ═══ */
+.export-wrap{padding:16px;background:var(--bg);}
+.export-preview-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--t);margin-bottom:14px;}
+.export-preview-card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-bottom:20px;}
+.export-pdf-header{background:linear-gradient(135deg,#051209,#0a1e10);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;}
+.export-pdf-logo{font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:#fff;}
+.export-pdf-logo em{color:var(--g);font-style:normal;}
+.export-pdf-badge{background:var(--g);color:#000;font-size:9px;font-weight:800;padding:3px 8px;border-radius:4px;}
+.export-pdf-body{padding:14px 16px;}
+.export-section-title{font-size:9px;font-weight:800;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+.export-player-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.export-player-av{width:54px;height:54px;border-radius:12px;overflow:hidden;background:var(--bg4);}
+.export-player-av img{width:100%;height:100%;object-fit:cover;}
+.export-player-info{flex:1;}
+.export-player-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);}
+.export-player-role{font-size:11px;color:var(--t3);margin-top:1px;}
+.export-score-box{width:44px;height:44px;background:var(--g);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:#000;flex-direction:column;}
+.export-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.export-info-item{font-size:10px;color:var(--t3);}
+.export-info-item strong{display:block;color:var(--t);font-size:11px;margin-top:1px;}
+.export-timeline{position:relative;padding-left:18px;margin-bottom:10px;}
+.export-tl-line{position:absolute;left:5px;top:6px;bottom:6px;width:1.5px;background:var(--g);}
+.export-tl-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;position:relative;}
+.export-tl-dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--g);background:#fff;flex-shrink:0;margin-top:2px;margin-left:-15px;}
+.export-tl-dot.filled{background:var(--g);}
+.export-tl-text{font-size:11px;color:var(--t);}
+.export-tl-sub{font-size:10px;color:var(--t3);}
+.radar-placeholder{display:flex;justify-content:center;padding:10px 0;}
+.export-gen-btn{width:100%;padding:14px;background:var(--g);color:#fff;font-weight:800;font-size:15px;border:none;border-radius:14px;cursor:pointer;margin-bottom:20px;font-family:'Manrope',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;}
+.export-prev-section{margin-bottom:16px;}
+.export-prev-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.export-prev-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);}
+.export-prev-count{font-size:11px;font-weight:700;color:var(--g);}
+.export-prev-card{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--border);display:flex;gap:0;}
+.export-prev-thumb{width:100px;height:80px;overflow:hidden;flex-shrink:0;}
+.export-prev-thumb img{width:100%;height:100%;object-fit:cover;}
+.export-prev-info{padding:10px 12px;}
+.export-prev-name{font-size:12px;font-weight:700;color:var(--t);margin-bottom:3px;}
+.export-prev-date{font-size:10px;color:var(--t3);}
+
+/* ═══ SCOUT REPORT ═══ */
+.scout-wrap{background:#fff;min-height:100%;}
+.scout-hdr-section{padding:20px 16px 16px;}
+.scout-report-lbl{font-size:10px;font-weight:800;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;}
+.scout-report-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--t);margin-bottom:14px;}
+.scout-player-center{display:flex;flex-direction:column;align-items:center;margin-bottom:14px;}
+.scout-player-av{width:72px;height:72px;border-radius:50%;overflow:hidden;border:3px solid var(--border);margin-bottom:10px;}
+.scout-player-av img{width:100%;height:100%;object-fit:cover;}
+.scout-player-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--t);margin-bottom:6px;}
+.scout-player-desc{font-size:13px;color:var(--t2);text-align:center;line-height:1.6;margin-bottom:8px;}
+.scout-meta{font-size:11px;color:var(--t3);display:flex;align-items:center;gap:12px;justify-content:center;}
+.scout-sep{height:8px;background:var(--bg3);}
+.suivi-section{padding:16px 16px 0;}
+.suivi-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--t);margin-bottom:14px;}
+.suivi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.suivi-card{background:var(--bg3);border-radius:14px;padding:14px;position:relative;}
+.suivi-card-icon{font-size:18px;margin-bottom:8px;}
+.suivi-card-check{position:absolute;top:10px;right:10px;width:20px;height:20px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;}
+.suivi-card-title{font-size:13px;font-weight:700;color:var(--t);}
+.suivi-card-sub{font-size:10px;color:var(--t3);margin-top:3px;}
+.suivi-card-highlight{background:linear-gradient(135deg,rgba(29,185,84,0.1),rgba(29,185,84,0.05));border:1px solid rgba(29,185,84,0.2);}
+.medias-section{padding:16px;}
+.medias-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+.media-row{background:var(--bg3);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.media-row-icon{width:42px;height:42px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;}
+.media-row-center{flex:1;font-size:13px;font-weight:700;color:var(--t);}
+.media-row-right{width:42px;height:42px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;}
+.scores-row{background:var(--bg3);border-radius:14px;padding:14px;display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.score-block{flex:1;text-align:center;}
+.score-block-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--t);}
+.score-block-lbl{font-size:10px;color:var(--t3);margin-top:2px;}
+.score-sep{width:1.5px;height:30px;background:var(--border);}
+.score-icon{width:42px;height:42px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;}
+.eval-row{background:var(--bg3);border-radius:14px;padding:14px;display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.eval-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.eval-icon-g{background:var(--g);color:#fff;}
+.eval-icon-muted{background:var(--bg4);color:var(--t3);}
+.eval-center{flex:1;text-align:center;font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--t);}
+.eval-lbl{font-size:10px;color:var(--t3);font-weight:500;margin-top:2px;}
+
+/* ═══ EDIT PROFILE ═══ */
+.edit-wrap{background:#fff;min-height:100%;}
+.edit-section-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px;cursor:pointer;}
+.edit-section-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--t);}
+.edit-section-check{color:var(--g);font-size:14px;font-weight:700;}
+.edit-section-arrow{color:var(--t3);font-size:18px;}
+.edit-field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 10px;}
+.edit-field{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.edit-field-input{width:100%;background:transparent;border:none;outline:none;font-family:'Manrope',sans-serif;font-size:13px;color:var(--t);}
+.edit-field-input::placeholder{color:var(--t3);}
+.edit-field-select{width:100%;background:transparent;border:none;outline:none;font-family:'Manrope',sans-serif;font-size:13px;color:var(--t);appearance:none;cursor:pointer;}
+.edit-sep{height:1px;background:var(--border);margin:4px 16px;}
+.edit-club-card{margin:0 16px 10px;background:var(--bg3);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;}
+.edit-club-av{width:36px;height:36px;border-radius:10px;background:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0;}
+.edit-club-name{font-size:13px;font-weight:700;color:var(--t);}
+.edit-club-country{font-size:11px;color:var(--t3);}
+.edit-add-btn{margin:0 16px 12px;border:1.5px dashed var(--border2);border-radius:12px;padding:12px;text-align:center;font-size:13px;font-weight:700;color:var(--g);cursor:pointer;}
+.edit-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 12px;}
+.edit-stat-card{background:var(--bg3);border-radius:12px;padding:12px;}
+.edit-stat-label{font-size:10px;color:var(--t3);margin-bottom:4px;}
+.edit-stat-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--t);}
+.edit-stat-trend{font-size:10px;color:var(--g);margin-top:2px;}
+.mini-chart{width:100%;height:30px;overflow:visible;margin-top:4px;}
+.edit-videos-row{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;scrollbar-width:none;}
+.edit-videos-row::-webkit-scrollbar{display:none;}
+.edit-video-thumb{width:120px;height:80px;border-radius:10px;overflow:hidden;flex-shrink:0;position:relative;background:var(--bg4);}
+.edit-video-thumb img{width:100%;height:100%;object-fit:cover;}
+.edit-video-del{position:absolute;top:4px;right:4px;width:20px;height:20px;background:rgba(0,0,0,0.6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;cursor:pointer;}
+.status-options{display:flex;flex-direction:column;gap:8px;padding:0 16px 12px;}
+.status-opt{padding:12px 16px;border-radius:12px;font-size:14px;font-weight:700;text-align:center;cursor:pointer;transition:all .2s;}
+.status-opt.active-g{background:var(--g);color:#fff;}
+.status-opt.active-gold{background:rgba(245,158,11,0.12);color:var(--gold);border:1.5px solid rgba(245,158,11,0.3);}
+.status-opt.active-red{background:rgba(229,57,53,0.08);color:var(--red);border:1.5px solid rgba(229,57,53,0.2);}
+.status-opt.active-blue{background:rgba(25,118,210,0.08);color:var(--blue);border:1.5px solid rgba(25,118,210,0.2);}
+.edit-trophy-card{margin:0 16px 8px;background:var(--bg3);border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;}
+.edit-trophy-ico{font-size:24px;}
+.edit-trophy-name{font-size:13px;font-weight:700;color:var(--t);}
+.edit-trophy-year{font-size:11px;color:var(--t3);}
+.promo-card{margin:12px 16px;background:var(--gd);border:1.5px solid rgba(29,185,84,0.3);border-radius:16px;padding:16px;}
+.promo-title{font-size:14px;font-weight:800;color:var(--t);margin-bottom:4px;}
+.promo-text{font-size:12px;color:var(--t2);margin-bottom:10px;}
+.promo-link{font-size:13px;font-weight:700;color:var(--g);cursor:pointer;}
+
+/* ═══ BADGES ═══ */
+.badges-wrap{padding:20px 16px;background:var(--bg);}
+.badges-section-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);margin-bottom:12px;letter-spacing:.3px;}
+.badges-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.badge-card{background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:1px solid var(--border);}
+.badge-icon{width:44px;height:44px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.badge-name{font-size:14px;font-weight:800;color:var(--t);display:flex;align-items:center;gap:5px;}
+.certifs-section{margin-bottom:14px;}
+.certifs-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.certifs-arrow{color:var(--g);font-size:18px;cursor:pointer;}
+.certifs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.certif-card{border-radius:14px;overflow:hidden;cursor:pointer;position:relative;}
+.certif-thumb{width:100%;height:120px;object-fit:cover;display:block;}
+.certif-info{padding:8px 0 0;}
+.certif-name{font-size:12px;font-weight:700;color:var(--t);}
+.certif-stars{font-size:11px;color:var(--t3);}
+
+/* ═══ SUGGEST FORMATION ═══ */
+.suggest-wrap{background:#fff;min-height:100%;padding:20px 16px;}
+.suggest-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--t);line-height:1.2;margin-bottom:6px;}
+.suggest-sub{font-size:13px;color:var(--t3);margin-bottom:18px;}
+.suggest-info-card{background:var(--gd);border:1.5px solid rgba(29,185,84,0.25);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.suggest-info-icon{width:40px;height:40px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.suggest-info-text{font-size:13px;font-weight:700;color:var(--t);line-height:1.4;}
+.suggest-form-hdr{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+.suggest-form-icon{width:36px;height:36px;background:var(--bg3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.suggest-form-title{font-size:15px;font-weight:800;color:var(--t);}
+.suggest-field{margin-bottom:16px;}
+.suggest-field-label{font-size:13px;font-weight:700;color:var(--t);margin-bottom:8px;}
+.suggest-input{width:100%;background:#F7FAF7;border:1.5px solid var(--border);border-radius:14px;padding:13px 15px;font-family:'Manrope',sans-serif;font-size:13px;color:var(--t);outline:none;transition:border-color .2s;}
+.suggest-input:focus{border-color:var(--g);}
+.suggest-input::placeholder{color:var(--t3);}
+.suggest-textarea{min-height:120px;resize:vertical;line-height:1.5;}
+.suggest-submit{width:100%;padding:15px;background:var(--g);color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;border:none;border-radius:30px;cursor:pointer;transition:opacity .2s;margin-top:8px;}
+.suggest-submit:active{opacity:.85;}
+
+/* UTILS */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.tag-g{background:var(--gd);color:var(--g);border:1.5px solid rgba(29,185,84,0.2);}
+.tag-dark{background:var(--bg3);color:var(--t2);border:1.5px solid var(--border);}
+</style>
+</head>
+<body>
+
+<p class="app-label">AfricaSport Connect — Light Mobile</p>
+<div class="outer-nav">
+  <button class="onav on" onclick="go('community')">🌍 Communauté</button>
+  <button class="onav" onclick="go('profile')">👤 Profil Public</button>
+  <button class="onav" onclick="go('export')">📄 Export PDF</button>
+  <button class="onav" onclick="go('scout')">🔍 Rapport Scout</button>
+  <button class="onav" onclick="go('edit')">✏️ Éditer Profil</button>
+  <button class="onav" onclick="go('badges')">🏅 Badges</button>
+  <button class="onav" onclick="go('suggest')">💡 Suggérer</button>
+</div>
+
+<!-- PHONE -->
+<div class="phone">
+  <div class="sbar">
+    <span class="stime" id="stime">10:00</span>
+    <div class="sicons">
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="rgba(0,0,0,0.7)"><rect x="0" y="3" width="3" height="8" rx="1"/><rect x="4" y="2" width="3" height="9" rx="1"/><rect x="8" y="1" width="3" height="10" rx="1"/><rect x="12" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="rgba(0,0,0,0.7)"><path d="M7.5 2C4.8 2 2.4 3.1 0.7 4.9L2.1 6.3C3.4 4.9 5.3 4 7.5 4s4.1.9 5.4 2.3l1.4-1.4C12.6 3.1 10.2 2 7.5 2zM7.5 6C5.8 6 4.3 6.7 3.2 7.8L4.6 9.2C5.3 8.5 6.4 8 7.5 8s2.2.5 2.9 1.2l1.4-1.4C10.7 6.7 9.2 6 7.5 6zM7.5 10c-.6 0-1.1.2-1.5.6L7.5 12l1.5-1.4c-.4-.4-.9-.6-1.5-.6z"/></svg>
+      <div class="sbat"><div class="sbat-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="content" id="cnt">
+
+    <!-- ═══════ COMMUNITY ═══════ -->
+    <div class="scr on" id="scr-community">
+      <div class="comm-hdr">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-top:8px;">
+          <div class="comm-page-title" style="margin-bottom:0;">Mon Projet Communautaire</div>
+          <div style="width:32px;height:32px;background:var(--gd);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--g);font-size:18px;cursor:pointer;">›</div>
+        </div>
+      </div>
+      <div class="comm-post" style="padding-top:0;">
+        <div class="comm-post-hdr">
+          <div class="comm-av">D</div>
+          <div>
+            <div class="comm-name">Derniers soutiens</div>
+            <div class="comm-time">3 hours ago</div>
+          </div>
+        </div>
+        <div class="comm-text">Aide-nous à réaliser cette transformation 🙏</div>
+        <div class="comm-media">
+          <img src="https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=300&q=80" alt="Terrain avant">
+          <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=300&q=80" alt="Terrain après">
+        </div>
+        <div class="comm-acts">
+          <div class="comm-act">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            23
+          </div>
+          <div class="comm-act">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            12
+          </div>
+          <div style="margin-left:auto;color:var(--t3);font-size:18px;cursor:pointer;">···</div>
+        </div>
+      </div>
+      <div class="comm-sep"></div>
+      <div class="comm-space">
+        <div class="comm-space-title">Espace Porteur de Projet</div>
+        <div class="comm-progress-wrap">
+          <div class="comm-progress-info">
+            <span class="comm-progress-pct">71% atteint</span>
+            <span class="comm-progress-goal">Objectif : 300 000 fr</span>
+          </div>
+          <div class="comm-progress-bar">
+            <div class="comm-progress-fill" style="width:71%;"></div>
+          </div>
+        </div>
+        <div class="comm-stats-grid">
+          <div class="comm-stat">
+            <div class="comm-stat-val green">300 000 fr</div>
+            <div class="comm-stat-lbl">Valeur totale</div>
+          </div>
+          <div class="comm-stat">
+            <div class="comm-stat-val">148</div>
+            <div class="comm-stat-lbl">Contributeurs</div>
+          </div>
+          <div class="comm-stat">
+            <div class="comm-stat-val">71%</div>
+            <div class="comm-stat-lbl">Objectif atteint</div>
+          </div>
+          <div class="comm-stat">
+            <div class="comm-stat-val">16</div>
+            <div class="comm-stat-lbl">Jours restants</div>
+          </div>
+        </div>
+        <button class="comm-cta-btn">💚 Contribuer au projet</button>
+        <button class="comm-share-btn">Partager le projet</button>
+      </div>
+    </div>
+
+    <!-- ═══════ PUBLIC PROFILE ═══════ -->
+    <div class="scr" id="scr-profile">
+      <div class="page-hdr" style="background:transparent;border:none;position:absolute;top:0;left:0;right:0;z-index:10;padding-top:4px;">
+        <div class="back-btn" onclick="go('community')">←</div>
+        <div class="page-title">Profil Public</div>
+        <div class="page-hdr-icon">⬆</div>
+      </div>
+      <div class="pub-profile" style="margin-top:0;padding-top:52px;">
+        <div class="pub-av-section">
+          <div class="pub-av">
+            <img src="https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=200&q=80" alt="Kofi Mensah">
+          </div>
+          <div class="pub-name">Kofi Mensah</div>
+          <div class="pub-role">Milieu offensif 🇬🇭</div>
+          <div class="pub-followers">12,4K Abonnés &nbsp;·&nbsp; 348 Abonnements</div>
+          <button class="pub-follow-btn">Suivre</button>
+          <div class="pub-tags">
+            <span class="pub-tag pub-tag-g">⚽ Joueur</span>
+            <span class="pub-tag pub-tag-dark">🎨 Créateur</span>
+            <span style="width:28px;height:28px;background:var(--bg3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;"></span>
+            <span style="width:28px;height:28px;background:var(--bg3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;"></span>
+            <span style="width:28px;height:28px;background:var(--bg3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;"></span>
+          </div>
+          <div class="pub-tags" style="margin-top:4px;">
+            <span class="pub-tag pub-tag-g" style="font-size:11px;">✓ Certifié Plateforme</span>
+            <span style="font-size:12px;color:var(--t3);font-weight:600;">Indice de crédibilité 87/100</span>
+          </div>
+          <div class="pub-tags" style="margin-top:4px;">
+            <span class="pub-tag pub-tag-g" style="font-size:11px;">● Disponible — Actif</span>
+            <span style="width:28px;height:28px;background:var(--bg3);border-radius:50%;"></span>
+            <span style="width:28px;height:28px;background:var(--bg3);border-radius:50%;"></span>
+            <span style="width:28px;height:28px;background:var(--bg3);border-radius:50%;"></span>
+          </div>
+        </div>
+        <div class="pub-sep-line"></div>
+        <div class="pub-bio-section">
+          <div class="pub-bio-name">Kofi Mensah</div>
+          <div class="pub-bio-time">2 days ago</div>
+          <div class="pub-bio-text">Passionné par le football et toujours prêt à relever de nouveaux défis sur le terrain.</div>
+          <div class="pub-bio-acts">
+            <div class="pub-bio-act">👍</div>
+            <div class="pub-bio-act">💬</div>
+          </div>
+        </div>
+        <div class="pub-sep-line" style="margin:0;"></div>
+        <div class="pub-tabs" id="pubTabs">
+          <div class="pub-tab on" onclick="setPubTab(this,'videos')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            Vidéos
+          </div>
+          <div class="pub-tab" onclick="setPubTab(this,'highlights')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Highlights
+          </div>
+          <div class="pub-tab" onclick="setPubTab(this,'certif')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Certifications
+          </div>
+        </div>
+        <div class="pub-media-grid" id="pubVideosGrid">
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=80" alt=""></div>
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=81" alt=""></div>
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=82" alt=""></div>
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=83" alt=""></div>
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=84" alt=""></div>
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=85" alt=""></div>
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=86" alt=""></div>
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=87" alt=""></div>
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=88" alt=""></div>
+          <div class="pub-media-item"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=89" alt=""></div>
+          <div class="pub-media-empty"></div>
+          <div class="pub-media-empty"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ EXPORT PDF ═══════ -->
+    <div class="scr" id="scr-export">
+      <div class="page-hdr" style="background:#fff;">
+        <div class="back-btn">←</div>
+        <div class="page-title">Exporter mon Profil</div>
+        <div class="page-hdr-icon">⬆</div>
+      </div>
+      <div class="export-wrap">
+        <div class="export-preview-title">Aperçu complet →</div>
+        <div class="export-preview-card">
+          <div class="export-pdf-header">
+            <div class="export-pdf-logo">Africa<em>Sport</em></div>
+            <div class="export-pdf-badge">Dossier Professionnel Certifié</div>
+          </div>
+          <div style="display:flex;gap:0;">
+            <div style="width:90px;background:linear-gradient(135deg,#0a1e10,#051209);display:flex;align-items:center;justify-content:center;padding:12px 0;">
+              <img src="https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=80&q=80" alt="" style="width:70px;height:70px;border-radius:10px;object-fit:cover;">
+            </div>
+            <div class="export-pdf-body" style="flex:1;">
+              <div class="export-section-title" style="margin-bottom:6px;">Identité & Vérification</div>
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                <div>
+                  <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:#111;">KWAME AMOAH</div>
+                  <div style="font-size:10px;color:#666;">Milieu</div>
+                  <div style="font-size:10px;color:#666;margin-top:4px;">Réf: ASC-2025-06-94821</div>
+                  <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;">
+                    <span style="font-size:9px;padding:2px 6px;background:#e8f5e9;color:#1DB954;border-radius:4px;font-weight:700;">FootTech</span>
+                    <span style="font-size:9px;padding:2px 6px;background:#e8f5e9;color:#1DB954;border-radius:4px;font-weight:700;">Niv. Élevé</span>
+                  </div>
+                </div>
+                <div style="width:38px;height:38px;background:#1DB954;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#000;flex-shrink:0;">87</div>
+              </div>
+            </div>
+          </div>
+          <div class="export-pdf-body" style="padding-top:8px;">
+            <div class="export-section-title">Profil Sportif · Historique Clubs & Académies</div>
+            <div class="export-timeline">
+              <div class="export-tl-line"></div>
+              <div class="export-tl-item">
+                <div class="export-tl-dot filled"></div>
+                <div><div class="export-tl-text">École Ndiamé Willce-Africa</div><div class="export-tl-sub">2017 — 2019</div></div>
+              </div>
+              <div class="export-tl-item">
+                <div class="export-tl-dot filled"></div>
+                <div><div class="export-tl-text">Puis scolaire : académie</div><div class="export-tl-sub">2016 — 2021</div></div>
+              </div>
+              <div class="export-tl-item">
+                <div class="export-tl-dot"></div>
+                <div><div class="export-tl-text">Kumasi Youth FC</div><div class="export-tl-sub">2021 — 2024</div></div>
+              </div>
+            </div>
+            <div class="export-section-title" style="margin-top:8px;">Évaluation Multicritères (Radar)</div>
+            <div class="radar-placeholder">
+              <svg width="120" height="100" viewBox="0 0 120 100">
+                <polygon points="60,10 100,35 90,80 30,80 20,35" fill="none" stroke="#e2e8e0" stroke-width="1.5"/>
+                <polygon points="60,20 85,40 78,72 42,72 35,40" fill="none" stroke="#e2e8e0" stroke-width="1"/>
+                <polygon points="60,14 94,38 82,76 38,76 26,38" fill="rgba(29,185,84,0.15)" stroke="#1DB954" stroke-width="2"/>
+                <circle cx="60" cy="14" r="3" fill="#1DB954"/>
+                <circle cx="94" cy="38" r="3" fill="#1DB954"/>
+                <circle cx="82" cy="76" r="3" fill="#1DB954"/>
+                <circle cx="38" cy="76" r="3" fill="#1DB954"/>
+                <circle cx="26" cy="38" r="3" fill="#1DB954"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <button class="export-gen-btn">📄 Générer le PDF</button>
+        <div class="export-prev-section">
+          <div class="export-prev-hdr">
+            <div class="export-prev-title">Exports précédents</div>
+            <div class="export-prev-count">1 export</div>
+          </div>
+          <div class="export-prev-card">
+            <div class="export-prev-thumb">
+              <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=200&q=80" alt="">
+            </div>
+            <div class="export-prev-info">
+              <div class="export-prev-name">Dossier Joueur · Complet</div>
+              <div class="export-prev-date">Généré le 10 mars 2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ SCOUT REPORT ═══════ -->
+    <div class="scr" id="scr-scout">
+      <div class="page-hdr" style="background:#fff;">
+        <div class="back-btn">←</div>
+        <div class="page-title">Rapports Scouts</div>
+        <div class="page-hdr-icon">↕</div>
+      </div>
+      <div class="scout-wrap">
+        <div class="scout-hdr-section">
+          <div class="scout-report-lbl">Rapports reçus</div>
+          <div class="scout-report-title">Évaluation du scout</div>
+          <div class="scout-player-center">
+            <div class="scout-player-av">
+              <img src="https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=150&q=80" alt="Kofi Mensah">
+            </div>
+            <div class="scout-player-name">Kofi Mensah</div>
+            <div class="scout-player-desc">Kofi Mensah est un joueur talentueux avec un potentiel confirmé pour le niveau Pro. Sa performance récente a attiré l'attention des recruteurs.</div>
+            <div class="scout-meta">
+              <span>23 Rapports</span>
+              <span>·</span>
+              <span>87 Indice de crédibilité</span>
+            </div>
+          </div>
+        </div>
+        <div class="scout-sep"></div>
+        <div class="suivi-section">
+          <div class="suivi-title">Suivi du rapport</div>
+          <div class="suivi-grid">
+            <div class="suivi-card">
+              <div class="suivi-card-icon">📋</div>
+              <div class="suivi-card-title">Title</div>
+              <div class="suivi-card-sub">Description</div>
+            </div>
+            <div class="suivi-card" style="border:1.5px solid rgba(29,185,84,0.25);">
+              <div class="suivi-card-check">✓</div>
+              <div class="suivi-card-icon">✅</div>
+              <div class="suivi-card-title">Validé</div>
+              <div class="suivi-card-sub">Validé ✓ 20 mars</div>
+            </div>
+            <div class="suivi-card" style="border:1.5px solid rgba(29,185,84,0.25);">
+              <div class="suivi-card-check">✓</div>
+              <div class="suivi-card-icon">📢</div>
+              <div class="suivi-card-title">Publié</div>
+              <div class="suivi-card-sub">Publié ✓ 21 mars</div>
+            </div>
+            <div class="suivi-card suivi-card-highlight">
+              <div class="suivi-card-icon">🎯</div>
+              <div class="suivi-card-title">Augmente tes chances d'être observé</div>
+              <div class="suivi-card-sub">3 scouts de clubs Pro sont inscrits au prochain Combine Accra Elite. Inscris-toi pour être évalué.</div>
+            </div>
+          </div>
+        </div>
+        <div class="scout-sep"></div>
+        <div class="medias-section">
+          <div class="medias-title">Médias attachés</div>
+          <div class="media-row">
+            <div class="media-row-icon">▶</div>
+            <div>
+              <div class="media-row-center">Vidéo · 1:24 :</div>
+              <div style="font-size:10px;color:var(--t3);">Video Thumbnail 1 &nbsp;·&nbsp; Media</div>
+            </div>
+            <div class="media-row-right">▶</div>
+          </div>
+          <div style="font-size:10px;color:var(--t3);text-align:center;margin-bottom:4px;padding-bottom:4px;display:flex;gap:16px;justify-content:center;">
+            <span>Video Thumbnail 1</span><span>Media</span><span>Video Thumbnail 2</span>
+          </div>
+          <div class="media-row">
+            <div class="media-row-icon" style="background:var(--bg3);color:var(--t3);">ℹ</div>
+            <div>
+              <div class="media-row-center">Matchs: 6, Buts: 2, Passes: 4</div>
+              <div style="font-size:10px;color:var(--t3);">Stats Tile</div>
+            </div>
+            <div class="media-row-right" style="background:var(--bg3);">⬆</div>
+          </div>
+          <div style="font-size:10px;color:var(--t3);text-align:center;margin-bottom:8px;display:flex;gap:32px;justify-content:center;"><span>Stats Tile</span><span>Stats</span><span>Share Report</span></div>
+          <div class="eval-row">
+            <div class="eval-icon eval-icon-g">≡</div>
+            <div class="eval-center">8.1 : 8.1<div class="eval-lbl">Évaluation multicritères</div></div>
+            <div class="eval-icon eval-icon-g">≡</div>
+          </div>
+          <div style="font-size:10px;color:var(--t3);text-align:center;margin-bottom:8px;display:flex;gap:32px;justify-content:center;"><span>Technique</span><span>Évaluation multicritères</span><span>Tactique</span></div>
+          <div class="eval-row">
+            <div class="eval-icon eval-icon-muted">≡</div>
+            <div class="eval-center" style="color:var(--t3);">7.5 : 7.5<div class="eval-lbl">Athlétique</div></div>
+            <div class="eval-icon eval-icon-g">≡</div>
+          </div>
+          <div style="font-size:10px;color:var(--t3);text-align:center;margin-bottom:8px;display:flex;gap:48px;justify-content:center;"><span>Mental</span><span>Athlétique</span><span>Potentiel</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ EDIT PROFILE ═══════ -->
+    <div class="scr" id="scr-edit">
+      <div class="page-hdr" style="background:#fff;">
+        <div class="back-btn">←</div>
+        <div class="page-title">Modifier mon profil</div>
+        <div class="page-hdr-icon">🔖</div>
+      </div>
+      <div class="edit-wrap">
+        <!-- Identité -->
+        <div class="edit-section-hdr">
+          <div class="edit-section-title">Identité vérifiée <span style="color:var(--g);">✓</span></div>
+          <div class="edit-section-arrow">›</div>
+        </div>
+        <div class="edit-field-row">
+          <div class="edit-field"><input class="edit-field-input" placeholder="Nom complet: Ko..." value="Kofi Mensah"></div>
+          <div class="edit-field"><input class="edit-field-input" placeholder="Nationalité: Gha..." value="Ghanéen"></div>
+        </div>
+        <div class="edit-field-row" style="grid-template-columns:1fr;">
+          <div class="edit-field"><input class="edit-field-input" type="date" value="2001-03-15" placeholder="Date de naissance"></div>
+        </div>
+        <div class="edit-field-row" style="grid-template-columns:1fr;">
+          <div class="edit-field"><input class="edit-field-input" placeholder="Numéro de téléphone vérifié..." value="+233 XX XX XX XX"></div>
+        </div>
+        <div class="edit-sep"></div>
+        <!-- Profil Sportif -->
+        <div class="edit-section-hdr">
+          <div class="edit-section-title">Profil Sportif</div>
+          <div class="edit-section-arrow">›</div>
+        </div>
+        <div class="edit-field-row">
+          <div class="edit-field"><select class="edit-field-select"><option>Attaquant</option><option selected>Milieu offensif</option><option>Défenseur</option><option>Gardien</option></select></div>
+          <div class="edit-field"><select class="edit-field-select"><option selected>Milieu</option><option>Attaquant</option></select></div>
+        </div>
+        <div class="edit-field-row">
+          <div class="edit-field"><select class="edit-field-select"><option selected>Droit</option><option>Gauche</option><option>Les deux</option></select></div>
+        </div>
+        <div class="edit-field-row">
+          <div class="edit-field"><input class="edit-field-input" placeholder="Taille (cm)" value="178"></div>
+          <div class="edit-field"><input class="edit-field-input" placeholder="Poids (kg)" value="73"></div>
+        </div>
+        <div class="edit-sep"></div>
+        <!-- Clubs -->
+        <div class="edit-section-hdr">
+          <div class="edit-section-title">Historique Clubs & Académies</div>
+          <div class="edit-section-arrow">›</div>
+        </div>
+        <div class="edit-club-card">
+          <div class="edit-club-av">A</div>
+          <div>
+            <div class="edit-club-name">Asec</div>
+            <div class="edit-club-country">Côte d'Ivoire · 2018–2021</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;color:var(--t3);">👍 💬</div>
+        </div>
+        <div class="edit-add-btn">+ Ajouter un club</div>
+        <div class="edit-sep"></div>
+        <!-- Stats -->
+        <div class="edit-section-hdr">
+          <div class="edit-section-title">Statistiques de performance</div>
+          <div class="edit-section-arrow">›</div>
+        </div>
+        <div style="padding:0 16px 4px;font-size:11px;color:var(--t3);">Saison en cours</div>
+        <div class="edit-stats-grid">
+          <div class="edit-stat-card">
+            <div class="edit-stat-label">Matchs joués</div>
+            <div class="edit-stat-val">Moy</div>
+            <div style="color:var(--t3);font-size:11px;">Value</div>
+            <div class="edit-stat-trend">+0,09%</div>
+            <svg class="mini-chart" viewBox="0 0 80 30"><polyline points="0,25 15,20 30,22 45,15 60,10 80,5" fill="none" stroke="#1DB954" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="edit-stat-card">
+            <div class="edit-stat-label">Buts</div>
+            <div class="edit-stat-val">12</div>
+            <svg class="mini-chart" viewBox="0 0 80 30"><polyline points="0,28 15,22 30,20 45,18 60,12 80,8" fill="none" stroke="#1DB954" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="edit-stat-card">
+            <div class="edit-stat-label">Passes décisives</div>
+            <div class="edit-stat-val">5</div>
+            <svg class="mini-chart" viewBox="0 0 80 30"><polyline points="0,20 15,18 30,15 45,17 60,10 80,12" fill="none" stroke="#1DB954" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="edit-stat-card">
+            <div class="edit-stat-label">Cartons</div>
+            <div class="edit-stat-val">2</div>
+            <svg class="mini-chart" viewBox="0 0 80 30"><polyline points="0,15 20,18 40,12 60,20 80,15" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <div class="edit-sep"></div>
+        <!-- Vidéos -->
+        <div class="edit-section-hdr">
+          <div class="edit-section-title">Vidéos & Highlights</div>
+          <div class="edit-section-arrow">›</div>
+        </div>
+        <div style="padding:0 16px 8px;font-size:12px;color:var(--t3);">Ajoute la vidéo de présentation</div>
+        <div class="edit-videos-row">
+          <div class="edit-video-thumb">
+            <img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=300&q=80" alt="">
+            <div class="edit-video-del">✕</div>
+            <div style="position:absolute;bottom:4px;left:4px;font-size:9px;font-weight:700;color:#fff;background:rgba(0,0,0,0.6);padding:2px 5px;border-radius:4px;">Vidéo 1 ●</div>
+          </div>
+          <div class="edit-video-thumb">
+            <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=300&q=80" alt="">
+            <div class="edit-video-del">✕</div>
+            <div style="position:absolute;bottom:4px;left:4px;font-size:9px;font-weight:700;color:#fff;background:rgba(0,0,0,0.6);padding:2px 5px;border-radius:4px;">Vidéo 2 ●</div>
+          </div>
+        </div>
+        <div class="edit-sep"></div>
+        <!-- Disponibilité -->
+        <div class="edit-section-hdr">
+          <div class="edit-section-title">Statut de disponibilité</div>
+          <div class="edit-section-arrow">›</div>
+        </div>
+        <div class="status-options">
+          <div class="status-opt active-g">● Actif</div>
+          <div class="status-opt active-gold">🔶 En essai</div>
+          <div class="status-opt active-red">🔴 Sous contrat</div>
+          <div class="status-opt active-blue">📘 En formation</div>
+        </div>
+        <div class="edit-sep"></div>
+        <!-- Palmarès -->
+        <div class="edit-section-hdr">
+          <div class="edit-section-title">Réalisations & Palmarès</div>
+          <div class="edit-section-arrow">›</div>
+        </div>
+        <div class="edit-trophy-card">
+          <div class="edit-trophy-ico">🏆</div>
+          <div>
+            <div class="edit-trophy-name">Championnat National</div>
+            <div class="edit-trophy-year">2020 · Trophée</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;color:var(--t3);">👍 💬</div>
+        </div>
+        <div class="edit-add-btn">+ Ajouter une réalisation</div>
+        <div class="promo-card">
+          <div class="promo-title">Prêt pour le niveau Pro ?</div>
+          <div class="promo-text">Ton profil est éligible à une vérification scout.</div>
+          <div class="promo-link">Voir l'offre Pro →</div>
+        </div>
+        <div style="height:20px;"></div>
+      </div>
+    </div>
+
+    <!-- ═══════ BADGES ═══════ -->
+    <div class="scr" id="scr-badges">
+      <div class="page-hdr" style="background:transparent;border:none;">
+        <div class="back-btn">←</div>
+        <div class="page-title">Badges & Certifications</div>
+      </div>
+      <div class="badges-wrap">
+        <div class="badges-section-title">MES BADGES</div>
+        <div class="badges-grid">
+          <div class="badge-card">
+            <div class="badge-icon">🔒</div>
+            <div class="badge-name"><span style="font-size:16px;">♟</span> Stratège</div>
+          </div>
+          <div class="badge-card">
+            <div class="badge-icon">🔥</div>
+            <div class="badge-name"><span style="font-size:16px;">🔥</span> On Fire</div>
+          </div>
+          <div class="badge-card">
+            <div class="badge-icon">🏆</div>
+            <div class="badge-name"><span style="font-size:16px;">🏆</span> MVP</div>
+          </div>
+          <div class="badge-card">
+            <div class="badge-icon">⚡</div>
+            <div class="badge-name"><span style="font-size:16px;">⚡</span> Flash</div>
+          </div>
+        </div>
+        <div class="certifs-section">
+          <div class="certifs-hdr">
+            <div class="badges-section-title" style="margin-bottom:0;">Mes certifications</div>
+            <div class="certifs-arrow">›</div>
+          </div>
+          <div class="certifs-grid">
+            <div class="certif-card">
+              <img class="certif-thumb" src="https://images.unsplash.com/photo-1559757175-5700dde675bc?w=300&q=80" alt="Développement">
+              <div class="certif-info">
+                <div class="certif-name">Développement P...</div>
+                <div class="certif-stars">★ 5</div>
+              </div>
+            </div>
+            <div class="certif-card">
+              <img class="certif-thumb" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&q=80" alt="Préparation">
+              <div class="certif-info">
+                <div class="certif-name">Préparation Phys...</div>
+                <div class="certif-stars">★ 5</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ SUGGEST FORMATION ═══════ -->
+    <div class="scr" id="scr-suggest">
+      <div class="page-hdr" style="background:#fff;border-bottom:none;">
+        <div class="back-btn">←</div>
+        <div class="page-title">Suggérer une formation</div>
+        <div style="width:32px;height:32px;background:var(--bg3);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:16px;cursor:pointer;">?</div>
+      </div>
+      <div class="suggest-wrap">
+        <div class="suggest-title">Dis-nous quelle formation tu veux voir sur AfricaSport.</div>
+        <div class="suggest-sub">Tu ne trouves pas ce que tu cherches ?</div>
+        <div class="suggest-info-card">
+          <div class="suggest-info-icon">🎓</div>
+          <div class="suggest-info-text">Tes suggestions sont analysées par notre équipe.</div>
+        </div>
+        <div class="suggest-form-hdr">
+          <div class="suggest-form-icon">⚙️</div>
+          <div class="suggest-form-title">Formulaire de suggestion</div>
+        </div>
+        <div class="suggest-field">
+          <div class="suggest-field-label">Pour quel profil ?</div>
+          <input class="suggest-input" type="text" placeholder="">
+        </div>
+        <div class="suggest-field">
+          <div class="suggest-field-label">Décris la formation que tu veux</div>
+          <textarea class="suggest-input suggest-textarea" placeholder=""></textarea>
+        </div>
+        <div class="suggest-field">
+          <div class="suggest-field-label">Pourquoi en as-tu besoin ?</div>
+          <textarea class="suggest-input suggest-textarea" placeholder=""></textarea>
+        </div>
+        <button class="suggest-submit">Valider</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bnav" id="bnav">
+    <div class="bni" onclick="go('community')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="bni-label">Accueil</span>
+    </div>
+    <div class="bni" onclick="go('export')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="bni-label">Explorer</span>
+    </div>
+    <div class="bni" onclick="go('suggest')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span class="bni-label">Académie</span>
+    </div>
+    <div class="bni" onclick="go('scout')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="bni-label">Opportunités</span>
+    </div>
+    <div class="bni on" onclick="go('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="bni-label">Profil</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// Time
+function tick(){const n=new Date(),h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0');document.getElementById('stime').textContent=h+':'+m;}
+tick();setInterval(tick,10000);
+
+const navMap={community:'home',profile:'profil',export:'explorer',scout:'opportunites',edit:'profil',badges:'profil',suggest:'academie'};
+
+function go(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  const el=document.getElementById('scr-'+id);
+  if(el){el.classList.add('on');}
+  document.querySelectorAll('.onav').forEach(b=>{b.classList.toggle('on',b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'"));});
+  document.getElementById('cnt').scrollTop=0;
+  // Update bnav
+  const bnavItems=document.querySelectorAll('.bni');
+  bnavItems.forEach(b=>b.classList.remove('on'));
+  const bMap={community:0,export:1,suggest:2,scout:3,profile:4,badges:4,edit:4};
+  if(bMap[id]!==undefined)bnavItems[bMap[id]].classList.add('on');
+}
+
+function setPubTab(el,tab){
+  document.querySelectorAll('.pub-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+</script>
+</body>
+</html>

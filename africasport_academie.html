@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AfricaSport — Académie Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--g:#1DB954;--g2:#17a347;--gd:rgba(29,185,84,.1);--gd2:rgba(29,185,84,.06);--bg:#F5F7F4;--bg2:#fff;--bg3:#EEF2EC;--bg4:#E0E8DC;--card:#fff;--border:#DEE6DA;--border2:#CBD5C5;--t:#0F1E0F;--t2:#3A553A;--t3:#7A9A7A;--t4:#B0C8B0;--red:#E53935;--gold:#F59E0B;--blue:#1976D2}
+body{font-family:'Manrope',sans-serif;background:#b8c8b0;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:16px 16px 40px}
+.app-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:rgba(0,0,0,.3);text-transform:uppercase;margin-bottom:12px}
+.outer-nav{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:520px;margin-bottom:16px}
+.onav{padding:5px 11px;border-radius:18px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.6);color:rgba(0,0,0,.45);transition:.2s}
+.onav:hover{color:var(--g);border-color:var(--g)}
+.onav.on{background:var(--g);color:#fff;border-color:var(--g)}
+.phone{width:375px;min-height:812px;background:var(--bg);border-radius:44px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 40px 100px rgba(0,0,0,.2)}
+.phone::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:28px;background:var(--bg);border-radius:0 0 18px 18px;z-index:999}
+.sbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px 0;flex-shrink:0}
+.stime{font-size:15px;font-weight:700;color:var(--t)}
+.sicons{display:flex;align-items:center;gap:5px}
+.sbat{width:22px;height:11px;border:1.5px solid rgba(0,0,0,.4);border-radius:3px;padding:1.5px;display:flex;position:relative}
+.sbat::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:2.5px;height:5px;background:rgba(0,0,0,.4);border-radius:1px}
+.sbat-fill{flex:1;height:100%;background:rgba(0,0,0,.7);border-radius:1px}
+.cnt{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cnt::-webkit-scrollbar{display:none}
+.scr{display:none;min-height:100%}
+.scr.on{display:block;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.bnav{display:flex;align-items:center;justify-content:space-around;background:#fff;border-top:1px solid var(--border);padding:10px 4px 22px;flex-shrink:0}
+.bni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 8px;color:var(--t3);font-size:9px;font-weight:700}
+.bni.on{color:var(--g)}
+.bni svg{width:22px;height:22px}
+
+/* HEADER */
+.phdr{display:flex;align-items:center;padding:10px 16px;background:#fff;gap:8px}
+.phdr-back{width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t);font-size:18px;border-radius:50%}
+.phdr-title{font-size:15px;font-weight:700;color:var(--t);flex:1;text-align:center}
+.phdr-icon{width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--g);font-size:16px}
+
+/* ACADEMIE HEADER */
+.acad-hdr{display:flex;align-items:center;padding:10px 16px;background:#fff;gap:8px}
+.acad-logo{width:28px;height:28px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+.acad-title{font-size:16px;font-weight:700;color:var(--t);flex:1;text-align:center}
+.acad-icon{color:var(--g);font-size:18px;cursor:pointer}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.tag-g{background:var(--gd);color:var(--g);border:1.5px solid rgba(29,185,84,.2)}
+
+/* ═══ VIDEO PLAYER ═══ */
+.vp-wrap{background:#fff;min-height:100%}
+.vp-video{width:100%;height:260px;background:#1a2a1a;position:relative;overflow:hidden}
+.vp-video img{width:100%;height:100%;object-fit:cover}
+.vp-timer{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);color:var(--g);font-family:'Syne',sans-serif;font-size:16px;font-weight:800;padding:6px 14px;border-radius:8px}
+.vp-label{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.5);color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700}
+.vp-channel{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.vp-ch-icon{font-size:20px;color:var(--t3);cursor:pointer}
+.vp-ch-center{text-align:center}
+.vp-ch-name{font-size:14px;font-weight:700;color:var(--t)}
+.vp-ch-sub{font-size:11px;color:var(--t3)}
+.vp-progress{padding:0 16px;margin-bottom:4px}
+.vp-pbar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.vp-pfill{height:100%;background:var(--g);border-radius:2px}
+.vp-times{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);padding:0 16px 12px}
+.vp-info{padding:0 16px 12px}
+.vp-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--t);margin-bottom:4px}
+.vp-meta{font-size:12px;color:var(--t3);margin-bottom:6px}
+.vp-desc{font-size:13px;color:var(--t2);margin-bottom:14px}
+.vp-btns{display:flex;gap:10px;margin-bottom:16px}
+.vp-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:'Manrope',sans-serif}
+.vp-btn-g{background:var(--gd);color:var(--g);border:1.5px solid rgba(29,185,84,.25)}
+.vp-btn-outline{background:#fff;color:var(--t2);border:1.5px solid var(--border2)}
+/* Related */
+.vp-related{padding:0 16px 16px}
+.vp-rel-scroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.vp-rel-scroll::-webkit-scrollbar{display:none}
+.vp-rel-card{flex-shrink:0;width:240px;background:var(--bg3);border-radius:14px;overflow:hidden;cursor:pointer}
+.vp-rel-thumb{width:100%;height:120px;position:relative}
+.vp-rel-thumb img{width:100%;height:100%;object-fit:cover}
+.vp-rel-rating{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;padding:3px 7px;border-radius:6px;font-size:10px;font-weight:700;display:flex;align-items:center;gap:3px}
+.vp-rel-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.vp-rel-play svg{width:16px;height:16px;color:#fff;margin-left:2px}
+.vp-rel-info{padding:10px 12px;display:flex;gap:10px;align-items:center}
+.vp-rel-av{width:36px;height:36px;border-radius:10px;overflow:hidden;flex-shrink:0}
+.vp-rel-av img{width:100%;height:100%;object-fit:cover}
+.vp-rel-name{font-size:13px;font-weight:700;color:var(--t)}
+.vp-rel-sub{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* ═══ QUIZ ═══ */
+.quiz-wrap{background:#fff;min-height:100%;display:flex;flex-direction:column}
+.quiz-img{width:100%;height:200px;overflow:hidden}
+.quiz-img img{width:100%;height:100%;object-fit:cover}
+.quiz-body{padding:20px 16px;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+.quiz-q-num{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--t);margin-bottom:10px}
+.quiz-q-text{font-size:14px;color:var(--t2);line-height:1.6;margin-bottom:16px;max-width:300px}
+.quiz-dots{display:flex;gap:6px;margin-bottom:20px}
+.quiz-dot{width:8px;height:8px;border-radius:50%}
+.quiz-dot.on{background:var(--g)}
+.quiz-dot.off{background:var(--bg4)}
+.quiz-options{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left;margin-bottom:16px}
+.quiz-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--border);cursor:pointer;transition:.2s;font-size:13px;color:var(--t2);line-height:1.4}
+.quiz-opt:hover{border-color:var(--g);background:var(--gd2)}
+.quiz-opt.selected{border-color:var(--g);background:var(--gd)}
+.quiz-opt-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--g);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.quiz-opt.selected .quiz-opt-dot{background:var(--g)}
+.quiz-opt.selected .quiz-opt-dot::after{content:'';width:8px;height:8px;background:#fff;border-radius:50%}
+.quiz-action-btns{display:flex;gap:8px;width:100%}
+.quiz-action-btn{flex:1;padding:10px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:'Manrope',sans-serif}
+.quiz-action-green{background:var(--g);color:#fff}
+.quiz-action-outline{background:#fff;border:1.5px solid var(--border2);color:var(--t2)}
+.quiz-action-icon{width:36px;height:36px;background:var(--bg3);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);flex-shrink:0}
+.quiz-explain{padding:14px 16px;text-align:center}
+.quiz-explain-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--t);margin-bottom:8px}
+.quiz-explain-text{font-size:13px;color:var(--t2);line-height:1.6}
+
+/* ═══ QUIZ SCORE ═══ */
+.qs-wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:20px 16px}
+.qs-card{width:100%;background:linear-gradient(135deg,#0a5c2a,#0d7a38,#0a4a20);border-radius:20px;padding:20px;color:#fff;margin-bottom:20px}
+.qs-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.qs-module{background:rgba(255,255,255,.15);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700}
+.qs-perfect{background:rgba(255,255,255,.2);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px}
+.qs-body{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.qs-medal{width:48px;height:48px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.qs-medal-inner{width:36px;height:36px;background:rgba(255,255,255,.25);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.qs-medal-label{font-size:11px;color:rgba(255,255,255,.7);margin-top:4px}
+.qs-score{font-family:'Syne',sans-serif;font-size:56px;font-weight:800;line-height:1}
+.qs-failed{text-align:center}
+.qs-failed-icon{font-size:28px;margin-bottom:4px;opacity:.4}
+.qs-failed-label{font-size:11px;color:rgba(255,255,255,.5)}
+.qs-ratio{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.6)}
+.qs-ratio-bar{flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:0 8px;overflow:hidden}
+.qs-ratio-fill{height:100%;background:#fff;border-radius:2px}
+
+/* ═══ FORMATION DETAIL ═══ */
+.fd-wrap{background:#fff;min-height:100%}
+.fd-hero{width:100%;height:220px;overflow:hidden;position:relative}
+.fd-hero img{width:100%;height:100%;object-fit:cover}
+.fd-body{padding:16px}
+.fd-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--t);margin-bottom:14px}
+.fd-chapters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fd-chap{overflow:hidden;border-radius:12px;cursor:pointer}
+.fd-chap img{width:100%;height:80px;object-fit:cover;display:block}
+.fd-chap-name{font-size:12px;font-weight:700;color:var(--t);margin-top:6px}
+.fd-chap-sub{font-size:10px;color:var(--t3)}
+.fd-meta{text-align:center;font-size:13px;color:var(--t3);margin-bottom:4px}
+.fd-meta-bold{font-weight:700;color:var(--t)}
+.fd-trainer{border-radius:14px;overflow:hidden;margin:14px 0;background:var(--bg3)}
+.fd-trainer img{width:100%;height:180px;object-fit:cover;display:block}
+.fd-trainer-info{padding:12px 14px}
+.fd-trainer-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--t);margin-bottom:2px}
+.fd-trainer-name{font-size:13px;font-weight:700;color:var(--t)}
+.fd-trainer-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.fd-trainer-rating{font-size:13px;color:var(--t);margin-top:6px}
+.fd-btns{display:flex;gap:10px;margin:14px 0}
+.fd-btn{flex:1;padding:13px;border-radius:14px;font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:'Manrope',sans-serif;text-align:center}
+.fd-btn-g{background:var(--g);color:#fff}
+.fd-btn-outline{background:#fff;border:1.5px solid var(--border2);color:var(--t2)}
+.fd-about{margin-bottom:16px}
+.fd-about-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.fd-about-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--t)}
+.fd-about-link{font-size:13px;font-weight:700;color:var(--g);cursor:pointer}
+.fd-rating{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.fd-rating-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--t)}
+.fd-rating-stars{font-size:16px;color:var(--gold)}
+.fd-rating-count{font-size:12px;color:var(--t3)}
+.fd-review{margin-bottom:12px}
+.fd-review-name{font-size:13px;font-weight:700;color:var(--t);display:flex;align-items:center;justify-content:space-between}
+.fd-review-text{font-size:12px;color:var(--t2);margin-top:4px;line-height:1.5}
+.fd-similar{margin-bottom:16px}
+.fd-sim-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.fd-sim-scroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.fd-sim-scroll::-webkit-scrollbar{display:none}
+.fd-sim-card{flex-shrink:0;width:90px;text-align:center;cursor:pointer}
+.fd-sim-av{width:70px;height:70px;border-radius:50%;overflow:hidden;margin:0 auto 6px;background:var(--bg4)}
+.fd-sim-av img{width:100%;height:100%;object-fit:cover}
+.fd-sim-name{font-size:10px;font-weight:700;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-sim-sub{font-size:9px;color:var(--t3)}
+
+/* ═══ ACADEMIE HOME ═══ */
+.ah-user{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff}
+.ah-user-av{width:36px;height:36px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff}
+.ah-user-text{font-size:12px;color:var(--t2)}
+.ah-user-name{font-size:14px;font-weight:700;color:var(--t)}
+.ah-section{padding:16px;background:#fff;margin-bottom:2px}
+.ah-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ah-section-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t)}
+.ah-section-link{font-size:12px;font-weight:700;color:var(--g);cursor:pointer}
+.ah-resume-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.ah-resume-row::-webkit-scrollbar{display:none}
+.ah-resume-card{flex-shrink:0;width:160px;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--bg3)}
+.ah-resume-card img{width:100%;height:90px;object-fit:cover;display:block}
+.ah-resume-name{font-size:11px;font-weight:700;color:var(--t);padding:8px 10px 2px}
+.ah-resume-sub{font-size:10px;color:var(--t3);padding:0 10px 8px}
+.ah-ia-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);margin-bottom:4px}
+.ah-ia-sub{font-size:11px;color:var(--t3);margin-bottom:10px}
+.ah-ia-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ah-ia-card{border-radius:12px;overflow:hidden;cursor:pointer}
+.ah-ia-card img{width:100%;height:100px;object-fit:cover;display:block}
+.ah-ia-name{font-size:12px;font-weight:700;color:var(--t);margin-top:6px}
+.ah-ia-reason{font-size:10px;color:var(--t3);margin-top:2px}
+.ah-catalog-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);margin-bottom:12px}
+.ah-catalog-item{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.ah-catalog-num{width:20px;font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--t3)}
+.ah-catalog-thumb{width:60px;height:60px;border-radius:10px;overflow:hidden;flex-shrink:0;background:var(--bg4)}
+.ah-catalog-thumb img{width:100%;height:100%;object-fit:cover}
+.ah-catalog-info{flex:1}
+.ah-catalog-name{font-size:13px;font-weight:700;color:var(--t)}
+.ah-catalog-meta{font-size:11px;color:var(--t3);margin-top:2px}
+.ah-certifs{padding:16px;background:#fff}
+.ah-certifs-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);margin-bottom:12px}
+.ah-certifs-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.ah-certifs-row::-webkit-scrollbar{display:none}
+.ah-certif-card{flex-shrink:0;width:150px;border-radius:12px;overflow:hidden;background:#0d1a0f;cursor:pointer;padding:14px;text-align:center;color:#fff}
+.ah-certif-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:6px}
+.ah-certif-icon{font-size:28px;margin-bottom:6px}
+.ah-certif-name{font-size:12px;font-weight:700;color:#fff;margin-bottom:2px}
+
+/* ═══ ONBOARDING ═══ */
+.ob-wrap{background:#fff;min-height:100%;padding:20px 16px}
+.ob-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--t);margin-bottom:14px}
+.ob-placeholder{width:100%;height:180px;background:var(--bg3);border-radius:16px;margin-bottom:20px;border:2px dashed var(--border2);display:flex;align-items:center;justify-content:center;color:var(--t4);font-size:14px}
+.ob-question{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--t);text-align:center;line-height:1.3;margin-bottom:8px}
+.ob-sub{font-size:13px;color:var(--t3);text-align:center;margin-bottom:14px}
+.ob-dots{display:flex;gap:6px;justify-content:center;margin-bottom:20px}
+.ob-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.ob-opt{border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s;border:2px solid transparent}
+.ob-opt:hover{border-color:var(--g)}
+.ob-opt.selected{border-color:var(--g)}
+.ob-opt img{width:100%;height:110px;object-fit:cover;display:block}
+.ob-opt-label{font-size:12px;font-weight:700;color:var(--t);padding:8px 10px;line-height:1.3}
+.ob-continue{width:100%;padding:14px;background:var(--g);color:#fff;border:none;border-radius:30px;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;cursor:pointer}
+
+/* ═══ TUTO ═══ */
+.tuto-wrap{background:#fff;min-height:100%}
+.tuto-video{width:100%;height:440px;overflow:hidden;position:relative;background:#f0f5f0}
+.tuto-video img{width:100%;height:100%;object-fit:cover}
+.tuto-channel{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.tuto-info{flex:1}
+.tuto-ch-name{font-size:14px;font-weight:700;color:var(--t)}
+.tuto-ch-sub{font-size:11px;color:var(--t3)}
+.tuto-progress{padding:0 16px}
+.tuto-pbar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.tuto-pfill{height:100%;background:var(--g);border-radius:2px}
+.tuto-times{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);padding:4px 16px 16px}
+
+/* ═══ BADGE DETAIL ═══ */
+.bd-wrap{background:#fff;min-height:100%}
+.bd-cert{width:calc(100% - 32px);margin:16px 16px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#2a5a35,#1a3a22);padding:20px;text-align:center;color:#fff}
+.bd-cert-badge{font-size:14px;margin-bottom:6px}
+.bd-cert-org{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:8px}
+.bd-cert-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:rgba(255,255,255,.8);margin-bottom:4px}
+.bd-cert-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:12px}
+.bd-cert-line{width:60%;height:1px;background:rgba(255,255,255,.2);margin:0 auto 12px}
+.bd-cert-sig{display:flex;justify-content:center;gap:32px;font-size:10px;color:rgba(255,255,255,.5);font-style:italic}
+.bd-body{padding:16px}
+.bd-badge-info{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.bd-badge-label{font-size:10px;font-weight:700;color:var(--t3);letter-spacing:1px}
+.bd-badge-name{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--t);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.bd-date{font-size:12px;color:var(--g);font-weight:600;margin-bottom:14px}
+.bd-about-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);margin-bottom:6px}
+.bd-about-text{font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:14px}
+.bd-seasons{display:flex;gap:6px;margin-bottom:14px}
+.bd-season{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);color:var(--t2)}
+.bd-season.on{border-color:var(--g);background:var(--gd);color:var(--g)}
+.bd-timeline{border-left:2px solid var(--g);padding-left:16px;margin-bottom:16px}
+.bd-tl-item{margin-bottom:14px;position:relative}
+.bd-tl-item::before{content:'';position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--g)}
+.bd-tl-date{font-size:10px;color:var(--t3)}
+.bd-tl-title{font-size:13px;font-weight:700;color:var(--t);margin-top:2px}
+.bd-tl-sub{font-size:11px;color:var(--t3)}
+.bd-tl-arrow{position:absolute;right:0;top:10px;color:var(--t3);cursor:pointer}
+.bd-rarity{margin-bottom:16px}
+.bd-rarity-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);margin-bottom:12px}
+.bd-rarity-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bd-rarity-card{background:var(--bg3);border-radius:14px;padding:14px;text-align:center}
+.bd-rarity-icon{font-size:24px;margin-bottom:6px}
+.bd-rarity-label{font-size:12px;font-weight:700;color:var(--t)}
+.bd-rarity-sub{font-size:10px;color:var(--t3);margin-top:2px}
+.bd-share{padding:12px 16px;border-top:1px solid var(--border);font-size:13px;color:var(--t2);display:flex;align-items:center;gap:8px;cursor:pointer}
+
+/* ═══ LIVE SESSION ═══ */
+.live-wrap{background:#fff;min-height:100%}
+.live-video{width:100%;height:180px;overflow:hidden;position:relative;background:#1a1a2a}
+.live-video img{width:100%;height:100%;object-fit:cover}
+.live-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;background:rgba(0,0,0,.5);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.live-play svg{width:24px;height:24px;color:#fff;margin-left:3px}
+.live-meta{padding:10px 16px;display:flex;align-items:center;gap:8px}
+.live-meta-dot{width:8px;height:8px;background:var(--t3);border-radius:50%}
+.live-meta-text{font-size:12px;color:var(--t3)}
+.live-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--t);padding:0 16px;margin-bottom:4px}
+.live-stats{display:flex;gap:14px;padding:0 16px 14px;font-size:12px;color:var(--t3)}
+/* Chat */
+.live-chat{padding:0 16px 10px}
+.chat-date{text-align:center;font-size:10px;color:var(--t3);margin:8px 0}
+.chat-bubble{padding:10px 14px;border-radius:14px;margin-bottom:8px;font-size:13px;max-width:80%;line-height:1.5}
+.chat-them{background:var(--bg3);color:var(--t);border-radius:4px 14px 14px 14px}
+.chat-me{background:var(--g);color:#fff;border-radius:14px 14px 4px 14px;margin-left:auto}
+.chat-like{margin-left:auto;font-size:14px;color:var(--t4);cursor:pointer}
+.chat-input-wrap{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--border);background:#fff}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:10px 14px;font-family:'Manrope',sans-serif;font-size:13px;color:var(--t);outline:none}
+.chat-input::placeholder{color:var(--t4)}
+.chat-send-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3)}
+/* Search participants */
+.live-search{margin:12px 16px;display:flex;gap:8px;align-items:center}
+.live-search-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:9px 14px;font-size:12px;color:var(--t);outline:none;font-family:'Manrope',sans-serif}
+.live-search-mic{color:var(--t3);font-size:16px;cursor:pointer}
+.live-search-icon{color:var(--t3);font-size:16px;cursor:pointer}
+.live-participants{padding:0 16px 16px}
+.lp-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);text-align:center;margin-bottom:10px}
+.lp-team-label{font-size:11px;color:var(--t3);font-weight:700;padding:6px 0;border-bottom:1px solid var(--border)}
+.lp-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.lp-rank{width:18px;font-size:13px;font-weight:700;color:var(--t3)}
+.lp-av-sm{width:28px;height:28px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.lp-av-red{background:var(--red)}
+.lp-name{font-size:13px;font-weight:600;color:var(--t)}
+.lp-s{font-size:12px;color:var(--t3)}
+.lp-dots{margin-left:auto;color:var(--t3);cursor:pointer}
+
+/* ═══ LISTE FORMATIONS MOBILE ═══ */
+.lf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px}
+.lf-card{border-radius:12px;overflow:hidden;cursor:pointer}
+.lf-card img{width:100%;height:100px;object-fit:cover;display:block}
+.lf-card-name{font-size:12px;font-weight:700;color:var(--t);margin-top:6px}
+.lf-card-sub{font-size:10px;color:var(--t3)}
+</style>
+</head>
+<body>
+<p class="app-label">AfricaSport — Académie Mobile</p>
+<div class="outer-nav">
+  <button class="onav on" onclick="go('academie')">🏠 Académie</button>
+  <button class="onav" onclick="go('formations')">📋 Formations</button>
+  <button class="onav" onclick="go('detail')">📖 Détail</button>
+  <button class="onav" onclick="go('video')">🎬 Vidéo</button>
+  <button class="onav" onclick="go('quiz')">❓ Quiz</button>
+  <button class="onav" onclick="go('score')">🏆 Score</button>
+  <button class="onav" onclick="go('onboarding')">🎯 Onboarding</button>
+  <button class="onav" onclick="go('tuto')">📺 Tuto</button>
+  <button class="onav" onclick="go('badge')">🏅 Badge</button>
+  <button class="onav" onclick="go('live')">🔴 Live</button>
+</div>
+
+<div class="phone">
+<div class="sbar"><span class="stime">10:00</span><div class="sicons"><svg width="15" height="11" viewBox="0 0 15 11" fill="rgba(0,0,0,.7)"><rect x="0" y="3" width="3" height="8" rx="1"/><rect x="4" y="2" width="3" height="9" rx="1"/><rect x="8" y="1" width="3" height="10" rx="1"/><rect x="12" y="0" width="3" height="11" rx="1"/></svg><div class="sbat"><div class="sbat-fill"></div></div></div></div>
+
+<div class="cnt" id="cnt">
+
+<!-- ═══ ACADÉMIE HOME ═══ -->
+<div class="scr on" id="scr-academie">
+  <div class="acad-hdr"><div class="acad-logo">🎓</div><div class="acad-title">Académie</div><span class="acad-icon">🔔</span><span class="acad-icon">🔍</span></div>
+  <div class="ah-user"><div class="ah-user-av">K</div><div><div class="ah-user-text">Tu es à 2 modules de ta prochaine certification.</div><div class="ah-user-name">Bonjour Kofi 👋</div></div></div>
+  <div class="ah-section">
+    <div class="ah-section-hdr"><span class="ah-section-title">Reprendre où tu t'es arrêté</span><span class="ah-section-link">Voir tout ›</span></div>
+    <div class="ah-resume-row">
+      <div class="ah-resume-card" onclick="go('video')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=80" alt=""><div class="ah-resume-name">Gestion d'Image & Personal Branding</div><div class="ah-resume-sub">Parcours Joueur Pro</div></div>
+      <div class="ah-resume-card" onclick="go('video')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=81" alt=""><div class="ah-resume-name">Gestion d'Image & Pe Branding</div><div class="ah-resume-sub">Parcours Joueur Pro</div></div>
+    </div>
+  </div>
+  <div class="ah-section">
+    <div class="ah-ia-title">L'IA recommande pour toi</div>
+    <div class="ah-ia-sub">Basé sur ton profil, tes lacunes et tes ambitions</div>
+    <div style="font-size:12px;font-weight:700;color:var(--t);margin-bottom:10px;">AI Recommendations</div>
+    <div class="ah-ia-cards">
+      <div class="ah-ia-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&q=80" alt=""><div class="ah-ia-name">Discipline & Préparation Mentale</div><div class="ah-ia-reason">⚠ Identifié comme lacune dans ton rapport scout</div></div>
+      <div class="ah-ia-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=82" alt=""><div class="ah-ia-name">Marketing Personnel du Joueur</div><div class="ah-ia-reason">✓ Complète ton parcours Joueur Pro à 89%</div></div>
+    </div>
+  </div>
+  <div class="ah-section">
+    <div class="ah-catalog-title">Catalogue complet</div>
+    <div class="ah-catalog-item" onclick="go('detail')"><span class="ah-catalog-num">1</span><div class="ah-catalog-thumb"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=120&q=80" alt=""></div><div class="ah-catalog-info"><div class="ah-catalog-name">Nutrition & Performan... <span style="color:var(--gold);">★ 3h</span></div><div class="ah-catalog-meta">Joueur Pro · Débutant · 5 modules</div></div></div>
+    <div class="ah-catalog-item" onclick="go('detail')"><span class="ah-catalog-num">2</span><div class="ah-catalog-thumb"><img src="https://images.unsplash.com/photo-1552058544-f2b08422138a?w=120&q=80" alt=""></div><div class="ah-catalog-info"><div class="ah-catalog-name">Relations avec les Age... <span style="color:var(--gold);">★ 2h</span></div><div class="ah-catalog-meta">Joueur Pro · Intermédiaire · 4 modules</div></div></div>
+    <div class="ah-catalog-item" onclick="go('detail')"><span class="ah-catalog-num">3</span><div class="ah-catalog-thumb"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=120&q=80" alt=""></div><div class="ah-catalog-info"><div class="ah-catalog-name">Management & Leade... <span style="color:var(--gold);">★ 5h</span></div><div class="ah-catalog-meta">Coach Pro · Avancé · 8 modules</div></div></div>
+    <div class="ah-catalog-item" onclick="go('detail')"><span class="ah-catalog-num">4</span><div class="ah-catalog-thumb"><img src="https://images.unsplash.com/photo-1502904550040-7534597429ae?w=120&q=80" alt=""></div><div class="ah-catalog-info"><div class="ah-catalog-name">Storytelling Sportif Mo... <span style="color:var(--gold);">★ 4h</span></div><div class="ah-catalog-meta">Créateur Pro · Débutant · 6 modules</div></div></div>
+  </div>
+  <div class="ah-certifs">
+    <div class="ah-certifs-title">Certificats</div>
+    <div class="ah-certifs-row">
+      <div class="ah-certif-card" onclick="go('badge')"><div class="ah-certif-title">Certification Training</div><div class="ah-certif-icon">🏆</div><div class="ah-certif-name">Parcours Créateur Pro</div><div style="font-size:10px;color:rgba(255,255,255,.5);margin-top:4px;">6 modules</div></div>
+      <div class="ah-certif-card" onclick="go('badge')"><div class="ah-certif-title">Certificat Receptcolce</div><div class="ah-certif-icon">🏅</div><div class="ah-certif-name">Parcours Club Certifié</div><div style="font-size:10px;color:rgba(255,255,255,.5);margin-top:4px;">7 modules</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FORMATIONS LIST ═══ -->
+<div class="scr" id="scr-formations">
+  <div class="acad-hdr"><div class="acad-logo">🎓</div><div class="acad-title">Académie</div><span class="acad-icon">🔔</span><span class="acad-icon">🔍</span></div>
+  <div style="padding:14px 16px 4px;"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--t);">Formations</div></div>
+  <div class="lf-grid">
+    <div class="lf-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=80" alt=""><div class="lf-card-name">Gestion d'Image & Personal Branding</div><div class="lf-card-sub">Parcours Joueur Pro</div></div>
+    <div class="lf-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=81" alt=""><div class="lf-card-name">Gestion d'Image & Personal Branding</div><div class="lf-card-sub">Parcours Joueur Pro</div></div>
+    <div class="lf-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=82" alt=""><div class="lf-card-name">Gestion d'Image & Personal Branding</div><div class="lf-card-sub">Parcours Joueur Pro</div></div>
+    <div class="lf-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=83" alt=""><div class="lf-card-name">Gestion d'Image & Personal Branding</div><div class="lf-card-sub">Parcours Joueur Pro</div></div>
+    <div class="lf-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=84" alt=""><div class="lf-card-name">Gestion d'Image & Personal Branding</div><div class="lf-card-sub">Parcours Joueur Pro</div></div>
+    <div class="lf-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=85" alt=""><div class="lf-card-name">Gestion d'Image & Personal Branding</div><div class="lf-card-sub">Parcours Joueur Pro</div></div>
+    <div class="lf-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=86" alt=""><div class="lf-card-name">Gestion d'Image & Personal Branding</div><div class="lf-card-sub">Parcours Joueur Pro</div></div>
+    <div class="lf-card" onclick="go('detail')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=87" alt=""><div class="lf-card-name">Gestion d'Image & Personal Branding</div><div class="lf-card-sub">Parcours Joueur Pro</div></div>
+  </div>
+</div>
+
+<!-- ═══ FORMATION DETAIL ═══ -->
+<div class="scr" id="scr-detail">
+  <div class="phdr"><div class="phdr-back" onclick="go('academie')">←</div><div class="phdr-title">Formation Detail</div><span class="phdr-icon">🔖</span><span class="phdr-icon">⬆</span></div>
+  <div class="fd-wrap">
+    <div class="fd-hero"><img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=600&q=80" alt=""></div>
+    <div class="fd-body">
+      <div class="fd-title">Titre de la formation</div>
+      <div class="fd-chapters">
+        <div class="fd-chap" onclick="go('video')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=80" alt=""><div class="fd-chap-name">Titre du Chapitre</div><div class="fd-chap-sub">Chapitre 1</div></div>
+        <div class="fd-chap" onclick="go('video')"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=300&q=81" alt=""><div class="fd-chap-name">Titre du Chapitre</div><div class="fd-chap-sub">Chapitre 2</div></div>
+      </div>
+      <div class="fd-meta">Niveau : <span class="fd-meta-bold">Intermédiaire</span></div>
+      <div class="fd-meta">Langue : <span class="fd-meta-bold">Français</span></div>
+      <div style="display:flex;justify-content:space-between;margin:8px 0;font-size:14px;font-weight:700;color:var(--t);"><span>6 modules</span><span>4h 30</span></div>
+      <div class="fd-trainer">
+        <img src="https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=600&q=80" alt="" style="height:180px;">
+        <div class="fd-trainer-info">
+          <div class="fd-trainer-title">Votre formateur</div>
+          <div class="fd-trainer-name">Dr. Kofi Mensah · 1240 apprenants</div>
+          <div class="fd-trainer-sub">Préparateur mental · Équipe nationale de l'Asec</div>
+          <div class="fd-trainer-rating">★ 4.9</div>
+        </div>
+      </div>
+      <div class="fd-btns">
+        <button class="fd-btn fd-btn-g" onclick="go('video')">▶ Lire</button>
+        <button class="fd-btn fd-btn-outline">+ Favoris</button>
+      </div>
+      <div class="fd-about">
+        <div class="fd-about-hdr"><span class="fd-about-title">À propos de cette formation</span><span class="fd-about-link">Lire la suite →</span></div>
+        <div class="fd-rating"><span class="fd-rating-val">4.8</span><span class="fd-rating-stars">★★★★★</span><span class="fd-rating-count">312 apprenants</span></div>
+        <div class="fd-review"><div class="fd-review-name">Amina K. <span style="font-size:11px;color:var(--gold);font-weight:400;">★ 4 stars</span></div><div style="font-size:10px;color:var(--t3);">4 stars</div><div class="fd-review-text">🎓 Contenu de qualité, le formateur explique très bien. Le qu...</div></div>
+        <div style="font-size:12px;color:var(--g);font-weight:700;cursor:pointer;">Voir les 312 avis →</div>
+      </div>
+      <div class="fd-similar">
+        <div class="fd-sim-hdr"><span style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--t);">Formations similaires</span><span style="font-size:12px;color:var(--g);font-weight:700;cursor:pointer;">Voir tout</span></div>
+        <div class="fd-sim-scroll">
+          <div class="fd-sim-card"><div class="fd-sim-av"><img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=140&q=80" alt=""></div><div class="fd-sim-name">Marketing Personne...</div><div class="fd-sim-sub">Guest</div></div>
+          <div class="fd-sim-card"><div class="fd-sim-av"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=140&q=80" alt=""></div><div class="fd-sim-name">Marketing Personne...</div><div class="fd-sim-sub">Guest</div></div>
+          <div class="fd-sim-card"><div class="fd-sim-av"><img src="https://images.unsplash.com/photo-1552058544-f2b08422138a?w=140&q=80" alt=""></div><div class="fd-sim-name">Marketing Personne...</div><div class="fd-sim-sub">Guest</div></div>
+          <div class="fd-sim-card"><div class="fd-sim-av"><img src="https://images.unsplash.com/photo-1502904550040-7534597429ae?w=140&q=80" alt=""></div><div class="fd-sim-name">Marke Perso...</div><div class="fd-sim-sub">Guest</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIDEO PLAYER ═══ -->
+<div class="scr" id="scr-video">
+  <div class="phdr"><div class="phdr-back" onclick="go('detail')">←</div><div class="phdr-title">Module 2 — Préparatio...</div><span class="phdr-icon">📺</span><span class="phdr-icon">⬇</span></div>
+  <div class="vp-wrap">
+    <div class="vp-video">
+      <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&q=80" alt="Live Training">
+      <div class="vp-label">LIVE TRAINING</div>
+      <div class="vp-timer">00 : 30</div>
+    </div>
+    <div class="vp-channel">
+      <span class="vp-ch-icon">🔄</span>
+      <div class="vp-ch-center"><div class="vp-ch-name">AfricaSport Connect</div><div class="vp-ch-sub">Professional Football Training</div></div>
+      <span class="vp-ch-icon">⊕</span>
+    </div>
+    <div class="vp-progress"><div class="vp-pbar"><div class="vp-pfill" style="width:78%;"></div></div></div>
+    <div class="vp-times"><span>2:38</span><span>-0:50</span></div>
+    <div class="vp-info">
+      <div class="vp-title">Professional Football Training</div>
+      <div class="vp-meta">2023 · 1 · Sports</div>
+      <div class="vp-desc">Haute qualité de formation de ...</div>
+      <div class="vp-btns">
+        <button class="vp-btn vp-btn-g">▶ Lire</button>
+        <button class="vp-btn vp-btn-outline">☰ Favoris</button>
+      </div>
+    </div>
+    <div class="vp-related">
+      <div class="vp-rel-scroll">
+        <div class="vp-rel-card" onclick="go('quiz')">
+          <div class="vp-rel-thumb">
+            <img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=400&q=80" alt="">
+            <div class="vp-rel-rating">★ 4.7</div>
+            <div class="vp-rel-play"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></div>
+          </div>
+          <div class="vp-rel-info">
+            <div class="vp-rel-av"><img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=80&q=80" alt=""></div>
+            <div><div class="vp-rel-name">Football Techniques</div><div class="vp-rel-sub">Learn advanced football techniques.</div><div style="font-size:10px;color:var(--t3);margin-top:2px;">Advanced Skills</div></div>
+          </div>
+        </div>
+        <div class="vp-rel-card">
+          <div class="vp-rel-thumb">
+            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&q=80" alt="">
+            <div class="vp-rel-rating">★ 4.5</div>
+            <div class="vp-rel-play"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></div>
+          </div>
+          <div class="vp-rel-info"><div class="vp-rel-av"><img src="https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=80&q=80" alt=""></div><div><div class="vp-rel-name">Mental Coaching</div><div class="vp-rel-sub">Build mental toughness</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ QUIZ ═══ -->
+<div class="scr" id="scr-quiz">
+  <div class="phdr"><div class="phdr-back" onclick="go('video')">←</div><div class="phdr-title">Quiz — Module 2</div></div>
+  <div class="quiz-wrap">
+    <div class="quiz-img"><img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&q=80" alt=""></div>
+    <div class="quiz-body">
+      <div class="quiz-q-num">Question 3 sur 5</div>
+      <div class="quiz-q-text">Selon les principes enseignés dans ce module, quelle est la durée minimale recommandée pour une routine de visualisation avant un match ?</div>
+      <div class="quiz-dots"><div class="quiz-dot on"></div><div class="quiz-dot on"></div><div class="quiz-dot on"></div><div class="quiz-dot off"></div></div>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="selectOpt(this)"><div class="quiz-opt-dot"></div>5 minutes, juste avant l'échauffement...</div>
+        <div class="quiz-opt selected" onclick="selectOpt(this)"><div class="quiz-opt-dot"></div>10 à 15 minutes, dans un endroit calme</div>
+        <div class="quiz-opt" onclick="selectOpt(this)"><div class="quiz-opt-dot"></div>30 minutes minimum, la veille du match</div>
+        <div class="quiz-opt" onclick="selectOpt(this)"><div class="quiz-opt-dot"></div>Aucune durée fixe, selon l'instinct du jo...</div>
+      </div>
+      <div class="quiz-action-btns">
+        <button class="quiz-action-btn quiz-action-green">ⓘ Explication</button>
+        <button class="quiz-action-btn quiz-action-outline">🔗 Voir dans le cours</button>
+        <div class="quiz-action-icon">⚙</div>
+      </div>
+    </div>
+    <div class="quiz-explain">
+      <div class="quiz-explain-title">Explications</div>
+      <div class="quiz-explain-text">Selon les principes enseignés dans ce module, quelle est la durée minimale recommandée pour une routine de visualisation avant un match ?</div>
+      <div class="quiz-dots" style="margin-top:10px;justify-content:center;"><div class="quiz-dot on"></div><div class="quiz-dot off"></div><div class="quiz-dot off"></div><div class="quiz-dot off"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ QUIZ SCORE ═══ -->
+<div class="scr" id="scr-score">
+  <div class="phdr"><div class="phdr-back" onclick="go('quiz')">←</div><div class="phdr-title">Quiz Score & Results</div></div>
+  <div class="qs-wrap">
+    <div class="qs-card">
+      <div class="qs-card-header"><div class="qs-module">Quiz Module 2</div><div class="qs-perfect">🏆 Score Parfait</div></div>
+      <div class="qs-body">
+        <div style="text-align:center;"><div class="qs-medal"><div class="qs-medal-inner">🏅</div></div><div class="qs-medal-label">Parfait</div></div>
+        <div class="qs-score">10/10</div>
+        <div style="text-align:center;"><div class="qs-failed-icon">+</div><div class="qs-failed-label">Raté</div></div>
+      </div>
+      <div class="qs-ratio"><span>100%</span><div class="qs-ratio-bar"><div class="qs-ratio-fill" style="width:100%;"></div></div><span>ratio</span><div class="qs-ratio-bar"><div class="qs-ratio-fill" style="width:0%;background:rgba(255,255,255,.3);"></div></div><span>0%</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ONBOARDING ═══ -->
+<div class="scr" id="scr-onboarding">
+  <div class="ob-wrap">
+    <div class="ob-title">Créons ton parcours sur-mesure</div>
+    <div class="ob-placeholder">Image placeholder</div>
+    <div class="ob-question">Qu'est-ce qui t'amène dans l'Académie aujourd'hui ?</div>
+    <div class="ob-sub">Sélectionne une option pour continuer</div>
+    <div class="ob-dots"><div class="quiz-dot on"></div><div class="quiz-dot off"></div><div class="quiz-dot off"></div><div class="quiz-dot off"></div></div>
+    <div class="ob-options">
+      <div class="ob-opt selected" onclick="selectObOpt(this)"><img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&q=80" alt=""><div class="ob-opt-label">Signer pro ou obtenir un essai</div></div>
+      <div class="ob-opt" onclick="selectObOpt(this)"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&q=80" alt=""><div class="ob-opt-label">Améliorer mes performances physiques/tactiques</div></div>
+      <div class="ob-opt" onclick="selectObOpt(this)"><img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=300&q=80" alt=""><div class="ob-opt-label">Améliorer mes performances physiques/tactiques</div></div>
+      <div class="ob-opt" onclick="selectObOpt(this)"><img src="https://images.unsplash.com/photo-1523050854058-8df90110c476?w=300&q=80" alt=""><div class="ob-opt-label">Obtenir des certifications officielles</div></div>
+    </div>
+    <button class="ob-continue" onclick="go('academie')">Continuer</button>
+  </div>
+</div>
+
+<!-- ═══ TUTO ═══ -->
+<div class="scr" id="scr-tuto">
+  <div class="acad-hdr"><div class="acad-logo">🎓</div><div class="acad-title">Académie</div><span class="acad-icon">🔔</span><span class="acad-icon">🔍</span></div>
+  <div class="tuto-wrap" style="min-height:auto;">
+    <div class="tuto-video">
+      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="Tuto" style="width:100%;height:100%;object-fit:cover;object-position:center top;">
+    </div>
+    <div class="tuto-channel">
+      <span style="font-size:18px;color:var(--t3);">🔄</span>
+      <div class="tuto-info"><div class="tuto-ch-name">Tuto de la section academie</div><div class="tuto-ch-sub">Explication de la section academie</div></div>
+      <span style="font-size:18px;color:var(--t3);">⊕</span>
+    </div>
+    <div class="tuto-progress"><div class="tuto-pbar"><div class="tuto-pfill" style="width:78%;"></div></div></div>
+    <div class="tuto-times"><span>2:38</span><span>-0:50</span></div>
+  </div>
+</div>
+
+<!-- ═══ BADGE DETAIL ═══ -->
+<div class="scr" id="scr-badge">
+  <div class="phdr"><div class="phdr-back" onclick="go('academie')">←</div><div class="phdr-title">Détail du Badge</div><span class="phdr-icon">📈</span><span class="phdr-icon">⬆</span></div>
+  <div class="bd-wrap">
+    <div class="bd-cert">
+      <div class="bd-cert-badge">🏅</div>
+      <div class="bd-cert-org">Global Football Academy</div>
+      <div class="bd-cert-title">CERTIFICATE OF COMPLETION</div>
+      <div style="font-size:10px;color:rgba(255,255,255,.5);margin-bottom:8px;">Awarded to</div>
+      <div class="bd-cert-name">ANTOINE DUBOIS</div>
+      <div class="bd-cert-line"></div>
+      <div class="bd-cert-sig"><span>Galy Jon Paraison<br>Director</span><span>Pierre Lyris<br>CEO</span></div>
+    </div>
+    <div class="bd-body">
+      <div class="bd-badge-info"><span style="font-size:10px;color:var(--t3);">🏆 Parcours Joueur Pro</span></div>
+      <div class="bd-badge-name">Nutrition Pro ⭐</div>
+      <div class="bd-date">Obtenu le 24 mars 2026 ✓</div>
+      <div class="bd-about-title">À propos de ce badge</div>
+      <div class="bd-about-text">Formation complétée · 24 mars 2026<br>Le badge Nutrition Pro récompense les joueurs ayant complété avec succès le module Nutrition & Performance Sportive. Il atteste de ta maîtrise des fondamentaux de la nutrit…<br>★ 8/10</div>
+      <div class="bd-seasons">
+        <div class="bd-season on">Season 1</div>
+        <div class="bd-season">Season 2</div>
+        <div class="bd-season">Season 3</div>
+        <div class="bd-season">Season 4</div>
+      </div>
+      <div class="bd-timeline">
+        <div class="bd-tl-item"><div class="bd-tl-date">Date stamp · Time</div><div class="bd-tl-title">Title</div><div class="bd-tl-sub">Description summary</div><div class="bd-tl-arrow">▶</div></div>
+        <div class="bd-tl-item"><div class="bd-tl-date">23 mars 2026 · Quiz réussi</div><div class="bd-tl-title">Score obtenu : 8/10 — seuil requis : 6/10</div><div class="bd-tl-sub">Completed</div><div class="bd-tl-arrow">▶</div></div>
+        <div class="bd-tl-item"><div class="bd-tl-date">24 mars 2026 · Badge validé par l'IA</div><div class="bd-tl-title">Validation automatique de la progression</div><div class="bd-tl-sub">Completed</div><div class="bd-tl-arrow">▶</div></div>
+      </div>
+      <div class="bd-rarity">
+        <div class="bd-rarity-title">Rareté & Communauté</div>
+        <div class="bd-rarity-grid">
+          <div class="bd-rarity-card"><div class="bd-rarity-icon">🏆</div><div class="bd-rarity-label">Top 8% des joueurs</div><div class="bd-rarity-sub">de la plateforme</div></div>
+          <div class="bd-rarity-card"><div class="bd-rarity-icon">📋</div><div class="bd-rarity-label">Title</div><div class="bd-rarity-sub">Description</div></div>
+        </div>
+      </div>
+      <div class="bd-share">📤 Partager ce badge</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LIVE SESSION ═══ -->
+<div class="scr" id="scr-live">
+  <div class="live-wrap">
+    <div class="live-video">
+      <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=700&q=80" alt="Live">
+      <div class="live-play"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></div>
+    </div>
+    <div class="live-meta"><div class="live-meta-dot" style="background:var(--t3);"></div><span class="live-meta-text">Amadou Diallo · 2h ago</span><span style="margin-left:auto;font-size:16px;color:var(--t3);cursor:pointer;">···</span></div>
+    <div class="live-title">Analyse Tactique : Le 4-3-3 offensif</div>
+    <div class="live-stats"><span>👁 1.2k</span><span>💬 250</span></div>
+    <div class="live-chat">
+      <div class="chat-date">Aujourd'hui</div>
+      <div style="display:flex;gap:4px;align-items:flex-start;margin-bottom:8px;">
+        <div class="chat-bubble chat-them">Bonjour coach ! Prêt pour la session.</div>
+        <span class="chat-like">♡</span>
+      </div>
+      <div class="chat-date">Aujourd'hui</div>
+      <div style="display:flex;gap:4px;align-items:flex-start;margin-bottom:8px;">
+        <div class="chat-bubble chat-me">Superbe analyse sur le premier but !</div>
+        <span class="chat-like">♡</span>
+      </div>
+      <div style="display:flex;gap:4px;align-items:flex-start;margin-bottom:8px;">
+        <div class="chat-bubble chat-them">Est-ce que le pressing haut est obligatoire dans ce système ?</div>
+        <span class="chat-like">♡</span>
+      </div>
+    </div>
+    <div class="chat-input-wrap">
+      <input class="chat-input" placeholder="Écrire un message...">
+      <span class="chat-send-icon">📷</span>
+    </div>
+    <div class="live-search">
+      <input class="live-search-input" placeholder="🔍 Rechercher un participant">
+      <span class="live-search-mic">🎤</span>
+      <span class="live-search-icon">🔍</span>
+    </div>
+    <div class="live-participants">
+      <div class="lp-title">Participants</div>
+      <div class="lp-team-label">Team</div>
+      <div class="lp-item"><span class="lp-rank">1</span><div class="lp-av-sm">●</div><span class="lp-name">Team</span><span class="lp-dots">:</span></div>
+      <div class="lp-item"><span class="lp-rank">2</span><div class="lp-av-sm lp-av-red">A</div><span class="lp-name">Jean-Paul M.</span><span class="lp-s">S...</span><span class="lp-dots">:</span></div>
+      <div class="lp-item"><span class="lp-rank">3</span><div class="lp-av-sm lp-av-red">S</div><span class="lp-name">Sarah K.</span><span class="lp-s">S...</span><span class="lp-dots">:</span></div>
+      <div class="lp-item"><span class="lp-rank">4</span><div class="lp-av-sm">M</div><span class="lp-name">Moussa Diop</span><span class="lp-s">S...</span><span class="lp-dots">:</span></div>
+      <div class="lp-item"><span class="lp-rank">5</span><div class="lp-av-sm lp-av-red">E</div><span class="lp-name">Éric T.</span><span class="lp-s">S...</span><span class="lp-dots">:</span></div>
+      <div class="lp-item"><span class="lp-rank">6</span><div class="lp-av-sm lp-av-red">F</div><span class="lp-name">Fatou N.</span><span class="lp-s">S...</span><span class="lp-dots">:</span></div>
+      <div class="lp-item"><span class="lp-rank"></span><div class="lp-av-sm">·</div><span class="lp-dots">:</span></div>
+      <div class="lp-item"><span class="lp-rank"></span><div class="lp-av-sm lp-av-red">·</div><span class="lp-dots">:</span></div>
+      <div class="lp-item"><span class="lp-rank"></span><div class="lp-av-sm">·</div><span class="lp-dots">:</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /cnt -->
+
+<!-- BOTTOM NAV -->
+<div class="bnav" id="bnav">
+  <div class="bni on" onclick="go('academie')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg><span class="bni-label">Académie</span></div>
+  <div class="bni" onclick="go('academie')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="bni-label">Accueil</span></div>
+  <div class="bni" onclick="go('formations')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span class="bni-label">Réseau</span></div>
+  <div class="bni" onclick="go('live')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="bni-label">Scouting</span></div>
+  <div class="bni" onclick="go('badge')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="bni-label">Profil</span></div>
+</div>
+</div><!-- /phone -->
+
+<script>
+function go(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  const el=document.getElementById('scr-'+id);
+  if(el)el.classList.add('on');
+  document.querySelectorAll('.onav').forEach(b=>{b.classList.toggle('on',b.getAttribute('onclick')&&b.getAttribute('onclick').includes("'"+id+"'"))});
+  document.getElementById('cnt').scrollTop=0;
+  const bMap={academie:0,formations:2,detail:0,video:0,quiz:0,score:0,onboarding:0,tuto:0,badge:4,live:3};
+  document.querySelectorAll('.bni').forEach((b,i)=>{b.classList.toggle('on',i===(bMap[id]??0))});
+}
+function selectOpt(el){document.querySelectorAll('.quiz-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected')}
+function selectObOpt(el){document.querySelectorAll('.ob-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected')}
+</script>
+</body>
+</html>

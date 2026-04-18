@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfricaSport Connect — Web</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --g:#00E676;--g2:#00C853;--gd:rgba(0,230,118,0.1);--gd2:rgba(0,230,118,0.05);
+  --gold:#FFB300;--red:#FF4444;--blue:#4FC3F7;--orange:#FF6D00;--purple:#7C4DFF;
+  --bg:#0A0B0D;--bg2:#0F1012;--bg3:#141618;--bg4:#181A1D;
+  --card:#1C1E22;--card2:#21242A;--card3:#262A30;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --t:#F2F4F7;--t2:#A8B2BF;--t3:#5C6672;--t4:#3A404A;
+}
+html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--bg);color:var(--t);}
+
+/* ══ TOPNAV ══ */
+.topnav{height:52px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:0;position:sticky;top:0;z-index:200;}
+.tn-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--t);margin-right:20px;white-space:nowrap;}
+.tn-logo em{color:var(--g);font-style:normal;}
+.tn-search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:7px 14px;width:220px;}
+.tn-search input{background:transparent;border:none;outline:none;color:var(--t);font-family:'Manrope',sans-serif;font-size:12px;width:100%;}
+.tn-search input::placeholder{color:var(--t3);}
+.tn-nav{display:flex;align-items:center;gap:4px;margin:0 auto;}
+.tn-ni{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 18px;cursor:pointer;border-radius:10px;transition:all .2s;color:var(--t3);font-size:11px;font-weight:600;position:relative;}
+.tn-ni:hover{color:var(--t2);}
+.tn-ni.on{color:var(--g);}
+.tn-ni.on::after{content:'';position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:20px;height:2px;background:var(--g);border-radius:2px;}
+.tn-ni svg{width:20px;height:20px;}
+.tn-right{display:flex;align-items:center;gap:10px;margin-left:20px;}
+.tn-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:'Manrope',sans-serif;transition:all .2s;}
+.tn-btn-g{background:var(--g);color:#000;}
+.tn-btn-g:hover{opacity:.88;}
+.tn-icon{width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t2);position:relative;font-size:15px;}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--bg2);}
+.tn-av{width:34px;height:34px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#000;cursor:pointer;}
+
+/* ══ LAYOUT ══ */
+.layout{display:grid;grid-template-columns:240px 1fr 300px;gap:0;max-width:1280px;margin:0 auto;height:calc(100vh - 52px);}
+
+/* ══ LEFT SIDEBAR ══ */
+.lsidebar{border-right:1px solid var(--border);padding:16px 12px;overflow-y:auto;scrollbar-width:none;}
+.lsidebar::-webkit-scrollbar{display:none;}
+/* Profile card */
+.lp-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;text-align:center;}
+.lp-banner{height:48px;background:linear-gradient(135deg,#051209,#0a1e10);border-radius:10px 10px 0 0;margin:-16px -16px 0;position:relative;}
+.lp-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 80%,rgba(0,200,83,0.2),transparent 60%);}
+.lp-av{width:48px;height:48px;background:var(--g);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#000;margin:-24px auto 8px;border:3px solid var(--card);position:relative;z-index:1;}
+.lp-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--t);}
+.lp-sub{font-size:10px;color:var(--t3);margin-bottom:8px;}
+.lp-tags{display:flex;justify-content:center;gap:5px;margin-bottom:12px;flex-wrap:wrap;}
+.lp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.lp-stat{background:var(--bg3);border-radius:8px;padding:7px;}
+.lp-stat-v{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--t);}
+.lp-stat-l{font-size:9px;color:var(--t3);}
+.lp-cred{background:var(--gd);border:1px solid rgba(0,230,118,0.2);border-radius:10px;padding:10px;display:flex;align-items:center;gap:10px;}
+.lp-cred-score{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--g);}
+.lp-cred-info .lp-cred-l{font-size:9px;font-weight:800;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;}
+.lp-cred-info .lp-cred-v{font-size:11px;color:var(--t2);margin-top:2px;}
+/* Nav items */
+.lnav{margin-bottom:12px;}
+.lni{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;transition:all .2s;color:var(--t3);font-size:13px;font-weight:600;position:relative;}
+.lni:hover{background:var(--card);color:var(--t2);}
+.lni.on{background:var(--gd);color:var(--g);}
+.lni svg{width:17px;height:17px;flex-shrink:0;}
+.lni-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+/* Hashtags */
+.hashtag-section{margin-bottom:12px;}
+.hs-title{font-size:10px;font-weight:800;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;padding:0 4px;}
+.ht-item{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s;}
+.ht-item:hover{background:var(--card);}
+.ht-name{font-size:12px;font-weight:700;color:var(--g);}
+.ht-count{font-size:10px;color:var(--t3);}
+
+/* ══ FEED ══ */
+.feed{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--card3) transparent;border-right:1px solid var(--border);}
+.feed::-webkit-scrollbar{width:4px;}
+.feed::-webkit-scrollbar-thumb{background:var(--card3);border-radius:2px;}
+/* Profiles row */
+.profiles-row{display:flex;gap:10px;overflow-x:auto;padding:14px 16px 10px;border-bottom:1px solid var(--border);scrollbar-width:none;}
+.profiles-row::-webkit-scrollbar{display:none;}
+.pr-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex-shrink:0;}
+.pr-ring{width:52px;height:52px;border-radius:14px;padding:2px;background:linear-gradient(135deg,var(--g),var(--gold));display:flex;align-items:center;justify-content:center;}
+.pr-av{width:100%;height:100%;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;border:2px solid var(--bg);color:#000;}
+.pr-name{font-size:9px;color:var(--t3);text-align:center;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* Compose */
+.compose-box{padding:12px 16px;border-bottom:1px solid var(--border);}
+.compose-inner{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;}
+.compose-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.compose-av{width:34px;height:34px;background:var(--g);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#000;flex-shrink:0;}
+.compose-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:9px 13px;color:var(--t3);font-family:'Manrope',sans-serif;font-size:13px;cursor:text;}
+.compose-tabs{display:flex;gap:0;border-top:1px solid var(--border);padding-top:10px;}
+.compose-tab{display:flex;align-items:center;gap:5px;padding:5px 14px;font-size:12px;font-weight:600;color:var(--t3);cursor:pointer;border-radius:8px;transition:all .2s;}
+.compose-tab:hover{background:var(--bg3);color:var(--t2);}
+/* Feed tabs */
+.feed-tabs{display:flex;gap:6px;padding:12px 16px 0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.feed-tabs::-webkit-scrollbar{display:none;}
+.ftab{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;border:none;}
+.ftab.on{background:var(--g);color:#000;}
+.ftab.off{background:var(--card);color:var(--t2);}
+/* Post */
+.post{padding:14px 16px;border-bottom:1px solid var(--border);transition:background .15s;}
+.post:hover{background:rgba(255,255,255,0.01);}
+.post-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.post-av{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;overflow:hidden;}
+.post-av img{width:100%;height:100%;object-fit:cover;}
+.post-info{flex:1;}
+.post-name{font-size:13px;font-weight:700;color:var(--t);display:flex;align-items:center;gap:5px;}
+.post-verified{color:var(--g);font-size:11px;}
+.post-sub{font-size:10px;color:var(--t3);}
+.post-time{font-size:10px;color:var(--t3);white-space:nowrap;}
+.post-follow{padding:4px 12px;background:transparent;border:1px solid rgba(0,230,118,0.3);color:var(--g);border-radius:14px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.post-follow:hover{background:var(--gd);}
+/* LIVE badge */
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:4px;letter-spacing:.5px;}
+.live-dot{width:6px;height:6px;background:#fff;border-radius:50%;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+/* Score card */
+.score-card{background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:12px;margin:10px 0;}
+.score-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.score-team{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--t);}
+.score-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--t);}
+.score-min{font-size:10px;color:var(--g);font-weight:700;}
+.score-scorers{margin-top:6px;display:flex;flex-direction:column;gap:2px;}
+.scorer-item{font-size:10px;color:var(--t3);}
+/* Post media */
+.post-media{border-radius:12px;overflow:hidden;position:relative;margin:10px 0;cursor:pointer;}
+.post-media img{width:100%;display:block;}
+.post-media-vid{position:relative;}
+.vid-play-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);}
+.vid-play-btn{width:52px;height:52px;background:var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(0,230,118,0.4);}
+.vid-play-btn svg{width:20px;height:20px;color:#000;margin-left:3px;}
+.vid-caption{font-size:12px;font-weight:700;color:var(--t);margin-top:6px;}
+.vid-sub{font-size:10px;color:var(--t3);}
+/* Scout report card */
+.scout-card{background:var(--card2);border:1px solid rgba(0,230,118,0.2);border-radius:12px;padding:12px;margin:10px 0;}
+.sc-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.sc-label{font-size:9px;font-weight:800;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
+.sc-org{font-size:10px;color:var(--t3);}
+.sc-player{display:flex;align-items:center;gap:10px;}
+.sc-player-av{width:38px;height:38px;background:var(--g);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#000;}
+.sc-player-name{font-size:13px;font-weight:700;color:var(--t);}
+.sc-player-sub{font-size:10px;color:var(--t3);}
+.sc-score{margin-left:auto;width:42px;height:42px;border-radius:10px;background:var(--g);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:#000;}
+/* Link preview */
+.link-preview{background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin:8px 0;cursor:pointer;display:flex;gap:0;}
+.lp-img{width:90px;height:70px;object-fit:cover;flex-shrink:0;}
+.lp-content{padding:10px 12px;}
+.lp-source{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;}
+.lp-title{font-size:12px;font-weight:700;color:var(--t);line-height:1.3;}
+/* Training card */
+.training-card{background:var(--card2);border:1px solid rgba(124,77,255,0.2);border-radius:12px;overflow:hidden;margin:10px 0;}
+.tc-media{height:140px;background:linear-gradient(135deg,#0d0a1e,#12102a);display:flex;align-items:center;justify-content:center;position:relative;}
+.tc-media img{width:100%;height:100%;object-fit:cover;}
+.tc-body{padding:12px;}
+.tc-title{font-size:13px;font-weight:700;color:var(--t);margin-bottom:4px;}
+.tc-sub{font-size:10px;color:var(--t3);}
+/* Post tags */
+.post-tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;}
+.ptag{font-size:11px;color:var(--g);cursor:pointer;}
+.ptag:hover{text-decoration:underline;}
+/* Post actions */
+.post-acts{display:flex;align-items:center;gap:18px;margin-top:10px;}
+.pact{display:flex;align-items:center;gap:5px;color:var(--t3);font-size:12px;cursor:pointer;transition:color .2s;padding:4px 0;}
+.pact:hover{color:var(--t);}
+.pact.liked{color:var(--red);}
+.pact svg{width:16px;height:16px;}
+.pact-save{margin-left:auto;}
+/* Count badges */
+.count-row{display:flex;align-items:center;gap:14px;margin-top:8px;}
+.count-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--t3);}
+
+/* ══ RIGHT SIDEBAR ══ */
+.rsidebar{overflow-y:auto;scrollbar-width:none;padding:14px 12px;}
+.rsidebar::-webkit-scrollbar{display:none;}
+/* Live match */
+.live-match-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.lmc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.lmc-badge{display:flex;align-items:center;gap:5px;}
+.lmc-comp{font-size:10px;color:var(--t3);}
+.lmc-score-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.lmc-team{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--t);}
+.lmc-score{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--t);display:flex;align-items:center;gap:8px;}
+.lmc-scorers{margin-bottom:8px;}
+.lmc-scorer{font-size:10px;color:var(--t3);padding:2px 0;}
+.lmc-min{font-size:10px;color:var(--g);font-weight:700;text-align:center;margin-bottom:8px;}
+/* Trends */
+.trends-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.trends-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--t);margin-bottom:10px;}
+.trend-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.trend-item:last-child{border-bottom:none;}
+.trend-num{width:18px;font-size:11px;color:var(--t3);font-weight:700;text-align:right;flex-shrink:0;}
+.trend-name{font-size:12px;font-weight:700;color:var(--g);flex:1;}
+.trend-pts{font-size:10px;color:var(--t3);}
+/* Upcoming matches */
+.upcoming-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.match-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);}
+.match-item:last-child{border-bottom:none;}
+.match-teams{flex:1;font-size:11px;font-weight:600;color:var(--t2);}
+.match-time{font-size:10px;font-weight:700;color:var(--gold);white-space:nowrap;}
+/* Follow suggestions */
+.follow-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.follow-item{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.follow-item:last-child{margin-bottom:0;}
+.follow-av{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;overflow:hidden;}
+.follow-av img{width:100%;height:100%;object-fit:cover;}
+.follow-info{flex:1;}
+.follow-name{font-size:12px;font-weight:700;color:var(--t);}
+.follow-role{font-size:10px;color:var(--t3);}
+.follow-btn{padding:5px 12px;background:var(--gd);border:1px solid rgba(0,230,118,0.2);color:var(--g);font-size:11px;font-weight:700;border-radius:14px;cursor:pointer;white-space:nowrap;}
+
+/* ══ TAG/BADGE ══ */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;}
+.tag-g{background:var(--gd);color:var(--g);border:1px solid rgba(0,230,118,0.2);}
+.tag-gold{background:rgba(255,179,0,0.1);color:var(--gold);border:1px solid rgba(255,179,0,0.2);}
+.tag-red{background:rgba(255,68,68,0.1);color:var(--red);border:1px solid rgba(255,68,68,0.2);}
+.tag-blue{background:rgba(79,195,247,0.1);color:var(--blue);border:1px solid rgba(79,195,247,0.2);}
+.tag-purple{background:rgba(124,77,255,0.1);color:var(--purple);border:1px solid rgba(124,77,255,0.2);}
+.tag-dark{background:var(--card2);color:var(--t2);border:1px solid var(--border);}
+
+/* ══ SCREEN WRAPPER ══ */
+.screen{display:none;}
+.screen.on{display:contents;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.screen.on .feed,.screen.on .lsidebar,.screen.on .rsidebar{animation:fadeIn .2s ease;}
+
+/* ══════════════════════════════════
+   CREATE EVENT PAGE
+══════════════════════════════════ */
+.ev-page{display:none;flex:1;overflow:hidden;}
+.ev-page.on{display:flex;}
+.ev-topbar{padding:0 20px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:52px;z-index:100;display:flex;align-items:center;height:44px;gap:6px;}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t3);}
+.breadcrumb a{color:var(--t2);cursor:pointer;font-weight:600;}
+.breadcrumb a:hover{color:var(--g);}
+.breadcrumb span{color:var(--t3);}
+.ev-layout{display:grid;grid-template-columns:220px 1fr 280px;height:calc(100vh - 52px - 44px);overflow:hidden;}
+
+/* Left sidebar events */
+.ev-lsidebar{border-right:1px solid var(--border);padding:14px 10px;overflow-y:auto;scrollbar-width:none;}
+.ev-lsidebar::-webkit-scrollbar{display:none;}
+.ev-lni{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:12px;font-weight:600;color:var(--t3);transition:all .2s;}
+.ev-lni:hover{background:var(--card);color:var(--t2);}
+.ev-lni.on{background:var(--gd);color:var(--g);}
+.ev-lni svg{width:15px;height:15px;flex-shrink:0;}
+.ev-section-lbl{font-size:9px;font-weight:800;color:var(--t4);letter-spacing:1.5px;text-transform:uppercase;padding:12px 10px 6px;margin-top:4px;}
+.ev-stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;}
+.ev-stat-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;}
+.ev-stat-row:last-child{border-bottom:none;}
+.ev-stat-lbl{color:var(--t3);}
+.ev-stat-val{font-weight:800;color:var(--t);}
+
+/* Main form */
+.ev-form{overflow-y:auto;padding:20px 24px;scrollbar-width:thin;scrollbar-color:var(--card3) transparent;}
+.ev-form::-webkit-scrollbar{width:4px;}
+.ev-form::-webkit-scrollbar-thumb{background:var(--card3);border-radius:2px;}
+.ev-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--t);margin-bottom:4px;}
+.ev-subtitle{font-size:13px;color:var(--t3);margin-bottom:16px;}
+
+/* Progress bar */
+.progress-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:16px;}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--t3);margin-bottom:8px;}
+.progress-label span{color:var(--g);}
+.progress-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;position:relative;}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--g2),var(--g));}
+.progress-segments{display:flex;gap:3px;position:absolute;inset:0;}
+.pseg{flex:1;border-right:2px solid var(--bg3);}
+
+/* Type selector */
+.type-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.type-card{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;}
+.type-card:hover{border-color:rgba(0,230,118,0.3);}
+.type-card.selected{border-color:var(--g);background:var(--gd);}
+.type-icon{font-size:24px;margin-bottom:8px;}
+.type-name{font-size:12px;font-weight:700;color:var(--t);}
+.type-sub{font-size:10px;color:var(--t3);margin-top:2px;}
+
+/* Form sections */
+.form-section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;}
+.fs-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.fs-num{width:26px;height:26px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#000;flex-shrink:0;}
+.fs-num.done{background:var(--g);}
+.fs-num.todo{background:var(--card2);color:var(--t3);}
+.fs-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--t);margin-left:10px;flex:1;}
+.fs-badge{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;}
+.fs-badge-done{color:var(--g);}
+.fs-badge-todo{color:var(--t3);}
+.fs-badge-todo-lbl{color:var(--t3);}
+.fs-edit{font-size:11px;color:var(--g);cursor:pointer;font-weight:700;}
+
+/* Form fields */
+.field-label{font-size:11px;font-weight:700;color:var(--t3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.field-label .req{color:var(--red);}
+.field-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 13px;color:var(--t);font-family:'Manrope',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.field-input:focus{border-color:var(--g);}
+.field-input::placeholder{color:var(--t3);}
+.field-select{appearance:none;cursor:pointer;}
+.field-textarea{resize:vertical;min-height:80px;line-height:1.5;}
+.field-row{display:grid;gap:12px;margin-bottom:12px;}
+.field-row.c2{grid-template-columns:1fr 1fr;}
+.field-row.c3{grid-template-columns:1fr 1fr 1fr;}
+
+/* Map placeholder */
+.map-placeholder{background:var(--bg3);border:1px solid var(--border);border-radius:10px;height:80px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:12px;cursor:pointer;margin-bottom:12px;gap:8px;}
+.map-placeholder:hover{border-color:var(--g);color:var(--g);}
+
+/* Team slots */
+.team-slot{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;margin-bottom:6px;border:1px solid var(--border);}
+.team-slot.filled{border-color:rgba(0,230,118,0.2);background:var(--gd2);}
+.team-slot.empty{border-style:dashed;background:transparent;}
+.slot-num{width:22px;height:22px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--t3);flex-shrink:0;}
+.slot-team{flex:1;font-size:12px;font-weight:600;color:var(--t);}
+.slot-country{font-size:12px;}
+.slot-badge-confirmed{font-size:10px;font-weight:700;color:var(--g);background:var(--gd);padding:3px 8px;border-radius:6px;}
+.slot-badge-open{font-size:10px;font-weight:700;color:var(--gold);background:rgba(255,179,0,0.1);padding:3px 8px;border-radius:6px;}
+.invite-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border:1px dashed rgba(0,230,118,0.3);border-radius:10px;color:var(--g);font-size:12px;font-weight:700;cursor:pointer;margin-top:6px;transition:all .2s;}
+.invite-btn:hover{background:var(--gd);}
+
+/* Calendar phases */
+.phase-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.phase-item:last-child{border-bottom:none;}
+.phase-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+.phase-dot-g{background:var(--g);color:#000;}
+.phase-dot-gold{background:var(--gold);color:#000;}
+.phase-dot-blue{background:var(--blue);color:#000;}
+.phase-dot-grey{background:var(--card2);color:var(--t3);}
+.phase-info{flex:1;}
+.phase-name{font-size:12px;font-weight:700;color:var(--t);}
+.phase-date{font-size:10px;color:var(--t3);margin-top:2px;}
+
+/* Prizes */
+.prize-item{display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg3);border-radius:10px;margin-bottom:8px;}
+.prize-medal{font-size:20px;}
+.prize-label{font-size:12px;font-weight:700;color:var(--t);flex:1;}
+.prize-value{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--gold);}
+.prize-currency{font-size:12px;color:var(--t3);margin-left:4px;}
+.prize-special{color:var(--purple);font-size:12px;font-weight:700;}
+
+/* Toggle */
+.toggle-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+.toggle-item:last-child{border-bottom:none;}
+.toggle-info{flex:1;}
+.toggle-name{font-size:12px;font-weight:700;color:var(--t);}
+.toggle-sub{font-size:10px;color:var(--t3);margin-top:2px;}
+.toggle{width:40px;height:22px;border-radius:11px;background:var(--card2);position:relative;cursor:pointer;transition:all .3s;flex-shrink:0;}
+.toggle.on{background:var(--g);}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .3s;}
+.toggle.on::after{left:21px;}
+
+/* Upload areas */
+.upload-area{border:1.5px dashed var(--border2);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:all .2s;}
+.upload-area:hover{border-color:var(--g);background:var(--gd2);}
+.upload-icon{font-size:24px;margin-bottom:8px;}
+.upload-label{font-size:12px;font-weight:700;color:var(--t);}
+.upload-sub{font-size:10px;color:var(--t3);margin-top:3px;}
+
+/* Right preview */
+.ev-rside{border-left:1px solid var(--border);overflow-y:auto;padding:14px 12px;scrollbar-width:none;}
+.ev-rside::-webkit-scrollbar{display:none;}
+.preview-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px;}
+.preview-banner{height:80px;background:linear-gradient(135deg,#061209,#0a1e10);border-radius:10px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.preview-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50%,rgba(0,200,83,0.2),transparent 70%);}
+.preview-trophy{font-size:32px;position:relative;z-index:1;}
+.preview-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--t);margin-bottom:4px;}
+.preview-sub{font-size:11px;color:var(--t3);margin-bottom:8px;}
+.preview-info-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2);margin-bottom:4px;}
+.preview-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+
+/* Checklist */
+.checklist-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.cl-title{font-size:12px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.cl-item{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:11px;}
+.cl-item.done{color:var(--t2);}
+.cl-item.todo{color:var(--t3);}
+.cl-check{font-size:13px;}
+.cl-item.done .cl-check{color:var(--g);}
+
+/* Visibility options */
+.vis-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.vis-opt{border:1.5px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer;transition:all .2s;}
+.vis-opt:hover{border-color:rgba(0,230,118,0.3);}
+.vis-opt.selected{border-color:var(--g);background:var(--gd);}
+.vis-opt-name{font-size:12px;font-weight:700;color:var(--t);display:flex;align-items:center;gap:6px;}
+.vis-opt-sub{font-size:10px;color:var(--t3);margin-top:2px;padding-left:18px;}
+
+/* Publish btn */
+.publish-btn{width:100%;padding:13px;background:var(--g);color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;border:none;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;margin-bottom:8px;}
+.publish-btn:hover{opacity:.88;}
+.draft-btn{width:100%;padding:10px;background:transparent;border:1px solid var(--border2);color:var(--t2);font-weight:700;font-size:13px;border-radius:12px;cursor:pointer;}
+
+/* Pro tip */
+.pro-tip{background:linear-gradient(135deg,#071510,#0a1e12);border:1px solid rgba(0,230,118,0.2);border-radius:12px;padding:12px;margin-bottom:12px;}
+.pro-tip-title{font-size:11px;font-weight:800;color:var(--g);margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.pro-tip-text{font-size:11px;color:var(--t2);line-height:1.5;}
+.pro-tip-text strong{color:var(--g);}
+</style>
+</head>
+<body>
+
+<!-- ══ TOP NAV ══ -->
+<div class="topnav">
+  <div class="tn-logo">Africa<em>Sport</em></div>
+  <div class="tn-search">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Rechercher joueurs, clubs, news...">
+  </div>
+  <div class="tn-nav">
+    <div class="tn-ni on" onclick="showPage('feed')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Accueil
+    </div>
+    <div class="tn-ni" onclick="showPage('feed')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Réseau
+    </div>
+    <div class="tn-ni" onclick="showPage('feed')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Académie
+    </div>
+    <div class="tn-ni" onclick="showPage('event')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Alertes
+    </div>
+  </div>
+  <div class="tn-right">
+    <div class="tn-icon">🔔<div class="notif-dot"></div></div>
+    <div class="tn-av">K</div>
+  </div>
+</div>
+
+<!-- ══════════ FEED SCREEN ══════════ -->
+<div class="screen on" id="screen-feed">
+  <div class="layout">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="lsidebar">
+      <div class="lp-card">
+        <div class="lp-banner"></div>
+        <div class="lp-av">K</div>
+        <div class="lp-name">Kofi Mensah</div>
+        <div class="lp-sub">Milieu · AcasFC · 🇬🇭 Ghana · Abidjan</div>
+        <div class="lp-tags">
+          <span class="tag tag-g">⚽ Joueur Pro</span>
+          <span class="tag tag-gold">Elite</span>
+        </div>
+        <div class="lp-stats">
+          <div class="lp-stat"><div class="lp-stat-v">1,4k</div><div class="lp-stat-l">Abonnés</div></div>
+          <div class="lp-stat"><div class="lp-stat-v">38</div><div class="lp-stat-l">Abonnements</div></div>
+        </div>
+        <div class="lp-cred">
+          <div class="lp-cred-score">87%</div>
+          <div class="lp-cred-info">
+            <div class="lp-cred-l">Crédibilité</div>
+            <div class="lp-cred-v">Score sur 100</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lnav">
+        <div class="lni on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Feed</div>
+        <div class="lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Explorer</div>
+        <div class="lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Scouting Pro<div class="lni-badge">6</div></div>
+        <div class="lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Académie</div>
+        <div class="lni" onclick="showPage('event')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Tournois</div>
+        <div class="lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages<div class="lni-badge">4</div></div>
+        <div class="lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Stats & Data</div>
+      </div>
+
+      <div class="hashtag-section">
+        <div class="hs-title">Hashtags suivis</div>
+        <div class="ht-item"><span class="ht-name">#FootAfricain</span><span class="ht-count">8,2k posts</span></div>
+        <div class="ht-item"><span class="ht-name">#AFCON2026</span><span class="ht-count">2,4k posts</span></div>
+        <div class="ht-item"><span class="ht-name">#TalentsRF</span><span class="ht-count">1,6k posts</span></div>
+        <div class="ht-item"><span class="ht-name">#ScoutingAfrica</span><span class="ht-count">3,4k posts</span></div>
+        <div class="ht-item"><span class="ht-name">#ProAcademy</span><span class="ht-count">520 posts</span></div>
+      </div>
+    </div>
+
+    <!-- MAIN FEED -->
+    <div class="feed">
+      <!-- Profiles stories -->
+      <div class="profiles-row">
+        <div class="pr-item">
+          <div class="pr-ring"><div class="pr-av" style="background:linear-gradient(135deg,#1a1a2e,#16213e);font-size:20px;">➕</div></div>
+          <div class="pr-name">Votre story</div>
+        </div>
+        <div class="pr-item">
+          <div class="pr-ring"><div class="pr-av" style="background:linear-gradient(135deg,#00E676,#00897B);">K</div></div>
+          <div class="pr-name">AfricaSport</div>
+        </div>
+        <div class="pr-item">
+          <div class="pr-ring" style="background:linear-gradient(135deg,#FF8F00,#E65100);"><div class="pr-av" style="background:linear-gradient(135deg,#FF8F00,#E65100);color:#fff;">A</div></div>
+          <div class="pr-name">Scout Pro</div>
+        </div>
+        <div class="pr-item">
+          <div class="pr-ring" style="background:linear-gradient(135deg,#9C27B0,#6A1B9A);"><div class="pr-av" style="background:linear-gradient(135deg,#9C27B0,#6A1B9A);color:#fff;">M</div></div>
+          <div class="pr-name">CAF Awards</div>
+        </div>
+        <div class="pr-item">
+          <div class="pr-ring" style="background:linear-gradient(135deg,#4FC3F7,#0277BD);"><div class="pr-av" style="background:linear-gradient(135deg,#4FC3F7,#0277BD);color:#000;">F</div></div>
+          <div class="pr-name">Formation</div>
+        </div>
+      </div>
+
+      <!-- Compose box -->
+      <div class="compose-box">
+        <div class="compose-inner">
+          <div class="compose-row">
+            <div class="compose-av">K</div>
+            <div class="compose-input">Partage une actualité, une vidéo, un résultat...</div>
+          </div>
+          <div class="compose-tabs">
+            <div class="compose-tab">🎬 Vidéo</div>
+            <div class="compose-tab">📷 Photo</div>
+            <div class="compose-tab">📊 Stats</div>
+            <div class="compose-tab">🏆 Match</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed tabs -->
+      <div class="feed-tabs">
+        <button class="ftab on" onclick="setFtab(this)">✦ Tout le feed</button>
+        <button class="ftab off" onclick="setFtab(this)">⚽ Football</button>
+        <button class="ftab off" onclick="setFtab(this)">🏆 Compétitions</button>
+        <button class="ftab off" onclick="setFtab(this)">🔍 Scouting</button>
+        <button class="ftab off" onclick="setFtab(this)">🎓 Académie</button>
+      </div>
+
+      <!-- POST 1 — AfricaSport Connect LIVE -->
+      <div class="post">
+        <div class="post-hdr">
+          <div class="post-av" style="background:linear-gradient(135deg,#00E676,#00897B);color:#000;font-weight:800;">A</div>
+          <div class="post-info">
+            <div class="post-name">AfricaSport Connect <span class="post-verified">✓</span></div>
+            <div class="post-sub">Officiel · @africasport · Abidjan</div>
+          </div>
+          <div class="post-time">Il y a 1 min</div>
+          <button class="post-follow" style="background:transparent;border:none;color:var(--t3);font-size:18px;">···</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+          <span style="font-size:11px;font-weight:700;color:var(--t2);">CAN 2026 Qualifs · Groupe B</span>
+        </div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:10px;">🔥 <strong style="color:var(--t);">MATCH EN DIRECT</strong> — CAN 2026 Qualifications, Groupe B<br>Un choc intense au Stade Léopold Sédar Senghor ! Le Sénégal domine mais le Maroc résiste avec autorité. <span class="ptag">#SENMAC</span> <span class="ptag">#CAN2026</span></div>
+        <div class="score-card">
+          <div style="font-size:9px;font-weight:800;color:var(--t3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">◉ DIRECT · CAN 2026 QUALIFS · GROUPE B</div>
+          <div class="score-row">
+            <div class="score-team">🇸🇳 Sénégal</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="score-num">2</div>
+              <div style="color:var(--t3);font-size:12px;">–</div>
+              <div class="score-num">1</div>
+            </div>
+            <div class="score-team" style="justify-content:flex-end;">Maroc 🇲🇦</div>
+          </div>
+          <div class="score-scorers" style="margin-top:8px;display:grid;grid-template-columns:1fr auto 1fr;gap:4px 8px;font-size:10px;">
+            <div style="color:var(--t3);">⚽ Kouyaté 32'</div><div></div><div style="color:var(--t3);text-align:right;">⚽ Ziyech 41'</div>
+            <div style="color:var(--t3);">⚽ Di Nessen 40'</div><div></div><div></div>
+            <div style="color:var(--t3);">⚽ TapSEN 67'</div><div></div><div></div>
+          </div>
+          <div class="score-min" style="text-align:center;margin-top:8px;font-size:12px;">⏱ 67e minute</div>
+        </div>
+        <div class="count-row">
+          <span class="count-item">❤️ 4 821 réactions</span>
+          <span class="count-item">💬 312 commentaires</span>
+        </div>
+        <div class="post-acts">
+          <div class="pact" onclick="toggleLike(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Réagir</div>
+          <div class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Commenter</div>
+          <div class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Partager</div>
+          <div class="pact pact-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 21 12 16 5 21 5 3 19 3 19 21"/></svg></div>
+        </div>
+      </div>
+
+      <!-- POST 2 — Scout Pro -->
+      <div class="post">
+        <div class="post-hdr">
+          <div class="post-av" style="background:linear-gradient(135deg,#FF8F00,#E65100);color:#fff;">S</div>
+          <div class="post-info">
+            <div class="post-name">Scout Pro · Alassane Diallo <span class="post-verified">✓</span></div>
+            <div class="post-sub">Scout Certifié · @scoutpro.adiallo · Abidjan</div>
+          </div>
+          <div class="post-time">12h57</div>
+          <button class="post-follow">+ Suivre</button>
+        </div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:10px;">🌟 <strong style="color:var(--gold);">Pépite découverte</strong> à Bamako — Mamadou Traoré, 17 ans, milieu offensif de l'Académie Djéliba.<br><br>Vision du jeu exceptionnelle, pied droit dévastateur, leadership naturel. Ce garçon a tout pour percer en Europe. Suivez-le dès maintenant sur AfricaSport Connect. 👇<br><div class="post-tags" style="margin-top:6px;"><span class="ptag">#TalentsMali</span> <span class="ptag">#ScoutingAfrica</span> <span class="ptag">#NextGen</span></div></div>
+        <div class="post-media post-media-vid">
+          <img src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=700&q=80" alt="Mamadou Traoré" style="height:200px;object-fit:cover;width:100%;">
+          <div class="vid-play-center"><div class="vid-play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        </div>
+        <div class="vid-caption">Mamadou Traoré - Highlights 2026</div>
+        <div class="vid-sub">Académie Djéliba · Bamako, Mali · 5:47</div>
+        <div class="scout-card">
+          <div class="sc-header">
+            <span class="tag tag-gold">⭐ Rapport de Scouting Certifié</span>
+            <span style="margin-left:auto;font-size:10px;color:var(--t3);">Rapport #ASC-2026-447</span>
+          </div>
+          <div class="sc-player">
+            <div class="sc-player-av">M</div>
+            <div>
+              <div class="sc-player-name">Mamadou Traoré</div>
+              <div class="sc-player-sub">MC · 17 ans · Académie Djéliba</div>
+              <div style="display:flex;gap:5px;margin-top:5px;">
+                <span class="tag tag-g" style="font-size:9px;">Scout Certifié</span>
+                <span class="tag tag-gold" style="font-size:9px;">🏆 Top Prospect 2026</span>
+                <span class="tag tag-dark" style="font-size:9px;">Milieu offensif</span>
+                <span style="font-size:10px;">🇲🇱 Mali</span>
+              </div>
+            </div>
+            <div class="sc-score">87<span style="font-size:9px;font-weight:500;">/100</span></div>
+          </div>
+        </div>
+        <div class="count-row">
+          <span class="count-item">❤️ 40%</span><span class="count-item">❤️ 2 944 réactions</span><span class="count-item">💬 367 commentaires</span><span class="count-item">↗ 43 partages</span>
+        </div>
+        <div class="post-acts">
+          <div class="pact" onclick="toggleLike(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Réagir</div>
+          <div class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Commenter</div>
+          <div class="pact" style="color:var(--blue);">🔗 Voir profil</div>
+        </div>
+      </div>
+
+      <!-- POST 3 — AfricaSport News CAF Awards -->
+      <div class="post">
+        <div class="post-hdr">
+          <div class="post-av" style="background:linear-gradient(135deg,#9C27B0,#6A1B9A);color:#fff;">N</div>
+          <div class="post-info">
+            <div class="post-name">AfricaSport News <span class="post-verified">✓</span></div>
+            <div class="post-sub">Média partenaire officiel</div>
+          </div>
+          <div class="post-time">15h30</div>
+          <button class="post-follow">+ Suivre</button>
+        </div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:10px;">🏆 <strong style="color:var(--gold);">CAF Awards 2026</strong> — La liste des nominés est tombée ! Victor Osimhen, Achraf Hakimi et Serhou Guirassy se disputent le titre de Joueur Africain de l'Année. Qui mérite le trophée selon vous ?</div>
+        <div class="link-preview">
+          <img class="lp-img" src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=200&q=80" alt="CAF Awards">
+          <div class="lp-content">
+            <div class="lp-source">africasport.com · Article en actu</div>
+            <div class="lp-title">CAF Awards 2026 : les 10 nominés pour le Ballon d'Or africain</div>
+          </div>
+        </div>
+        <div class="post-tags"><span class="tag tag-gold" style="font-size:10px;">🏆 CAF Awards 2026</span> <span class="ptag">#Osimhen</span> <span class="ptag">#Hakimi</span> <span class="ptag">#Guirassy</span> <span class="ptag">#FootballAfricain</span></div>
+        <div class="count-row"><span class="count-item">❤️ 3 422 réactions</span><span class="count-item">💬 1 204 commentaires</span></div>
+        <div class="post-acts">
+          <div class="pact" onclick="toggleLike(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Réagir</div>
+          <div class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Commenter</div>
+          <div class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Partager</div>
+        </div>
+      </div>
+
+      <!-- POST 4 — Académie formation -->
+      <div class="post">
+        <div class="post-hdr">
+          <div class="post-av" style="background:linear-gradient(135deg,#7C4DFF,#4A148C);color:#fff;">A</div>
+          <div class="post-info">
+            <div class="post-name">Académie AfricaSport <span class="post-verified">✓</span></div>
+            <div class="post-sub">Formation Certifiante · EspacePro</div>
+          </div>
+          <div class="post-time">18h00</div>
+        </div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:10px;">🎓 <strong style="color:var(--purple);">Nouvelle formation disponible</strong> — « Préparation Mentale du Joueur Pro » · 6 modules · 4h30 · Certifiante · Disponible maintenant sur l'Académie.<br>1 284 joueurs inscrits en 48h. Il ne reste plus que <strong style="color:var(--red);">3 places offertes</strong> ce mois-ci pour les membres Standard. ✅</div>
+        <div class="training-card">
+          <div class="tc-media">
+            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=700&q=80" alt="Formation mentale" style="height:100%;width:100%;object-fit:cover;opacity:0.6;">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"><div class="vid-play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+          </div>
+          <div class="tc-body">
+            <div class="tc-title">Préparation Mentale du Joueur Pro</div>
+            <div class="tc-sub">Académie Certifiée · Module 1 · 6 modules · 12 min</div>
+            <div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;">
+              <span class="tag tag-g" style="font-size:9px;">Certifié</span>
+              <span class="tag tag-g" style="font-size:9px;">Joueur Pro</span>
+              <span class="tag tag-dark" style="font-size:9px;">Mental</span>
+              <span class="tag tag-dark" style="font-size:9px;">4h30</span>
+              <span class="tag tag-red" style="font-size:9px;">🔥 +3,5k</span>
+            </div>
+          </div>
+        </div>
+        <div class="count-row"><span class="count-item">❤️ 226 réactions</span><span class="count-item">💬 99 commentaires</span></div>
+        <div class="post-acts">
+          <div class="pact" onclick="toggleLike(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Réagir</div>
+          <div class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Commenter</div>
+          <div class="pact" style="color:var(--purple);font-weight:700;">🎓 S'inscrire</div>
+        </div>
+      </div>
+
+      <!-- POST 5 — CAF Officiel -->
+      <div class="post">
+        <div class="post-hdr">
+          <div class="post-av" style="background:linear-gradient(135deg,#FFB300,#E65100);color:#000;font-weight:800;">C</div>
+          <div class="post-info">
+            <div class="post-name">CAF — Officiel <span class="post-verified">✓</span></div>
+            <div class="post-sub">Confédération Africaine de Football</div>
+          </div>
+          <div class="post-time">21h00</div>
+          <button class="post-follow">+ Suivre</button>
+        </div>
+        <div style="font-size:13px;color:var(--t2);margin-bottom:10px;">🔴 <strong style="color:var(--red);">RÉSULTAT FINAL</strong> — CAN 2026 Qualifications<br>🇳🇬 Nigeria <strong style="color:var(--t);">3 — 0</strong> 🇬🇭 Ghana<br><br>Victor Osimhen (32', 34') + Ademola Lookman (78')<br>Les Super Eagles écrasent les Black Stars dans un derby ouest-africain de haute intensité. <span class="ptag">#NGAGHI</span> <span class="ptag">#Osimhen</span> <span class="ptag">#SuperEagles</span></div>
+        <div class="post-media post-media-vid">
+          <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&q=80" alt="Nigeria Ghana" style="height:200px;object-fit:cover;width:100%;">
+          <div class="vid-play-center"><div class="vid-play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        </div>
+        <div class="vid-caption">Résumé complet · Nigeria 3–0 Ghana</div>
+        <div class="vid-sub">CAN 2026 Qualifications · Groupe A · Lagos · 5:12</div>
+        <div class="post-tags" style="margin-top:8px;">
+          <span class="tag tag-gold" style="font-size:10px;">🏆 CAN 2026</span> <span class="ptag">#Nigeria</span> <span class="ptag">#Ghana</span> <span class="ptag">#Osimhen</span>
+        </div>
+        <div class="count-row"><span class="count-item">❤️ 14 201 réactions</span><span class="count-item">💬 2 847 commentaires</span><span class="count-item">↗ 123 partages</span></div>
+        <div class="post-acts">
+          <div class="pact" onclick="toggleLike(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Réagir</div>
+          <div class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Commenter</div>
+          <div class="pact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Partager</div>
+        </div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="rsidebar">
+      <!-- Live Match -->
+      <div class="live-match-card">
+        <div class="lmc-header">
+          <div class="lmc-badge"><span class="live-badge"><span class="live-dot"></span>LIVE</span></div>
+          <div class="lmc-comp">CAN 2026 Qualifs · Groupe B</div>
+        </div>
+        <div class="lmc-score-row">
+          <div class="lmc-team">🇸🇳 Sénégal</div>
+          <div class="lmc-score">2 <span style="font-size:14px;color:var(--t3);">–</span> 1</div>
+          <div class="lmc-team" style="justify-content:flex-end;">Maroc 🇲🇦</div>
+        </div>
+        <div class="lmc-scorers">
+          <div class="lmc-scorer">⚽ Kouyaté 32' · Di Nessen 40'</div>
+          <div class="lmc-scorer" style="text-align:right;">⚽ Ziyech 41'</div>
+          <div class="lmc-scorer">⚽ TapSEN 67' · QueuesNGB</div>
+        </div>
+        <div class="lmc-min">⏱ 67e minute</div>
+      </div>
+
+      <!-- Tendances -->
+      <div class="trends-card">
+        <div class="trends-title">Tendances sport</div>
+        <div class="trend-item"><span class="trend-num">1</span><div><div class="trend-name">#AFCON2026</div><div class="trend-pts">12 800 points</div></div></div>
+        <div class="trend-item"><span class="trend-num">2</span><div><div class="trend-name">CAF Awards</div><div class="trend-pts">12 800 points</div></div></div>
+        <div class="trend-item"><span class="trend-num">3</span><div><div class="trend-name">#Osimhen</div><div class="trend-pts">12 800 points</div></div></div>
+        <div class="trend-item"><span class="trend-num">4</span><div><div class="trend-name">#TalentsRF</div><div class="trend-pts">5 200 points</div></div></div>
+        <div class="trend-item"><span class="trend-num">5</span><div><div class="trend-name">Premier League Africa</div><div class="trend-pts">2 100 points</div></div></div>
+      </div>
+
+      <!-- Matchs à venir -->
+      <div class="upcoming-card">
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--t);margin-bottom:10px;">📅 Matchs à venir</div>
+        <div class="match-item">
+          <span style="font-size:13px;">🇨🇮🇰🇪</span>
+          <div class="match-teams">Côte d'Ivoire — Kenya</div>
+          <div class="match-time">30:00</div>
+        </div>
+        <div class="match-item">
+          <span style="font-size:13px;">🇪🇬🇨🇲</span>
+          <div class="match-teams">Égypte — Cameroun</div>
+          <div class="match-time">22:00</div>
+        </div>
+        <div class="match-item">
+          <span style="font-size:13px;">🇧🇫🇲🇱</span>
+          <div class="match-teams">Burkina — Mali</div>
+          <div class="match-time" style="color:var(--t3);">Dim. 16:00</div>
+        </div>
+      </div>
+
+      <!-- À suivre -->
+      <div class="follow-card">
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--t);margin-bottom:12px;">👥 À suivre</div>
+        <div class="follow-item">
+          <div class="follow-av" style="background:linear-gradient(135deg,#FF8F00,#E65100);color:#fff;font-weight:800;">C</div>
+          <div class="follow-info"><div class="follow-name">Coach Touré</div><div class="follow-role">🇸🇳 Scout Pro</div></div>
+          <button class="follow-btn">Suivre</button>
+        </div>
+        <div class="follow-item">
+          <div class="follow-av" style="background:linear-gradient(135deg,#00BCD4,#006064);color:#fff;font-weight:800;">A</div>
+          <div class="follow-info"><div class="follow-name">Awa Ndiaye</div><div class="follow-role">🇸🇳 Coach fitness</div></div>
+          <button class="follow-btn">Suivre</button>
+        </div>
+        <div class="follow-item">
+          <div class="follow-av" style="background:linear-gradient(135deg,#00E676,#00897B);color:#000;font-weight:800;">A</div>
+          <div class="follow-info"><div class="follow-name">Accra FC Academy</div><div class="follow-role">🇬🇭 Club · Académie</div></div>
+          <button class="follow-btn">Suivre</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CREATE EVENT PAGE ══════════ -->
+<div id="page-event" style="display:none;flex-direction:column;height:calc(100vh - 52px);">
+  <div class="ev-topbar">
+    <div class="breadcrumb">
+      <a onclick="showPage('feed')">Espace Pro</a>
+      <span>›</span>
+      <a onclick="showPage('feed')">Tournois & Événements</a>
+      <span>›</span>
+      <span style="color:var(--t);">Créer un événement</span>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+      <button style="padding:7px 14px;background:var(--card);border:1px solid var(--border2);color:var(--t2);font-size:12px;font-weight:700;border-radius:8px;cursor:pointer;">Brouillon</button>
+      <button style="padding:7px 14px;background:var(--card);border:1px solid var(--border2);color:var(--t2);font-size:12px;font-weight:700;border-radius:8px;cursor:pointer;">👁 Aperçu</button>
+      <button style="padding:7px 14px;background:var(--g);border:none;color:#000;font-size:12px;font-weight:800;border-radius:8px;cursor:pointer;">✓ Publier</button>
+    </div>
+  </div>
+
+  <div class="ev-layout">
+    <!-- Event left sidebar -->
+    <div class="ev-lsidebar">
+      <div style="font-family:'Syne',sans-serif;font-size:11px;font-weight:800;color:var(--t);margin-bottom:10px;padding:0 2px;">MES ÉVÉNEMENTS</div>
+      <div class="ev-lni on">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Créer
+        <span style="margin-left:auto;background:var(--g);color:#000;font-size:9px;font-weight:800;padding:1px 6px;border-radius:4px;">Nouveau</span>
+      </div>
+      <div class="ev-lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Mes tournois</div>
+      <div class="ev-lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Mes événements</div>
+      <div class="ev-lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="17" y2="13"/><line x1="7" y1="17" x2="11" y2="17"/></svg>Mes Combines</div>
+      <div class="ev-lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Participants</div>
+      <div class="ev-lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Statistiques</div>
+      <div class="ev-lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Paiements</div>
+      <div class="ev-lni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>Paramètres</div>
+      <div class="ev-section-lbl">MES STATS PRO</div>
+      <div class="ev-stat-card">
+        <div class="ev-stat-row"><span class="ev-stat-lbl">Tournois créés</span><span class="ev-stat-val" style="color:var(--g);">12</span></div>
+        <div class="ev-stat-row"><span class="ev-stat-lbl">Participants total</span><span class="ev-stat-val">3 847</span></div>
+        <div class="ev-stat-row"><span class="ev-stat-lbl">Revenus générés</span><span class="ev-stat-val" style="color:var(--gold);">€9 240</span></div>
+        <div class="ev-stat-row"><span class="ev-stat-lbl">Note organisateur</span><span class="ev-stat-val">⭐ 4,8</span></div>
+      </div>
+    </div>
+
+    <!-- Main form -->
+    <div class="ev-form">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <span style="font-size:18px;">✨</span>
+        <div class="ev-title">Créer un événement</div>
+      </div>
+      <div class="ev-subtitle">Remplis les informations pour publier ton tournoi, match, combine ou camp.</div>
+
+      <!-- Progress -->
+      <div class="progress-wrap">
+        <div class="progress-label">Progression du formulaire <span>65% complété</span></div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:65%;"></div>
+        </div>
+      </div>
+
+      <!-- Type selector -->
+      <div class="type-selector">
+        <div class="type-card selected" onclick="selectType(this)">
+          <div class="type-icon">🏆</div>
+          <div class="type-name">Tournoi</div>
+          <div class="type-sub">Compétition officielle</div>
+          <div style="margin-top:8px;font-size:10px;color:var(--g);">✓ Sélectionné</div>
+        </div>
+        <div class="type-card" onclick="selectType(this)">
+          <div class="type-icon">⚽</div>
+          <div class="type-name">Match</div>
+          <div class="type-sub">Match amical</div>
+        </div>
+        <div class="type-card" onclick="selectType(this)">
+          <div class="type-icon">🏕</div>
+          <div class="type-name">Combine / Camp</div>
+          <div class="type-sub">Détection talents</div>
+        </div>
+        <div class="type-card" onclick="selectType(this)">
+          <div class="type-icon">📅</div>
+          <div class="type-name">Événement</div>
+          <div class="type-sub">Conférence, gala...</div>
+        </div>
+      </div>
+
+      <!-- Section 1: Infos générales -->
+      <div class="form-section">
+        <div class="fs-header">
+          <div class="fs-num done">✓</div>
+          <div class="fs-title">Informations générales</div>
+          <span class="fs-badge fs-badge-done">✓ Complété</span>
+          <span class="fs-edit">Modifier</span>
+        </div>
+        <div class="field-row" style="margin-bottom:12px;">
+          <div>
+            <div class="field-label">Nom de l'événement <span class="req">*</span></div>
+            <input class="field-input" type="text" value="Tournoi AfricaSport U21 — Dakar 2026">
+            <div style="font-size:10px;color:var(--t3);margin-top:4px;">Ce nom sera affiché publiquement sur la plateforme</div>
+          </div>
+        </div>
+        <div class="field-row c3">
+          <div>
+            <div class="field-label">Sport <span class="req">*</span></div>
+            <select class="field-input field-select"><option>⚽ Football</option><option>🏀 Basketball</option><option>🎾 Tennis</option></select>
+          </div>
+          <div>
+            <div class="field-label">Catégorie <span class="req">*</span></div>
+            <select class="field-input field-select"><option>U21</option><option>U18</option><option>Senior</option></select>
+          </div>
+          <div>
+            <div class="field-label">Niveau</div>
+            <select class="field-input field-select"><option>Semi-pro</option><option>Amateur</option><option>Pro</option></select>
+          </div>
+        </div>
+        <div>
+          <div class="field-label">Description <span class="req">*</span></div>
+          <textarea class="field-input field-textarea">Tournoi annuel de football U21 organisé par AfricaSport Connect en partenariat avec la Fédération Sénégalaise de Football. 8 équipes sélectionnées s'affrontent en phase de groupes puis en élimination directe. Scouts certifiés présents pour évaluer les talents en 48h.</textarea>
+        </div>
+      </div>
+
+      <!-- Section 2: Lieu & Dates -->
+      <div class="form-section">
+        <div class="fs-header">
+          <div class="fs-num done">✓</div>
+          <div class="fs-title">Lieu & Dates</div>
+          <span class="fs-badge fs-badge-done">✓ Complété</span>
+        </div>
+        <div class="field-row c2">
+          <div>
+            <div class="field-label">Pays <span class="req">*</span></div>
+            <select class="field-input field-select"><option>🇸🇳 Sénégal</option><option>🇨🇮 Côte d'Ivoire</option><option>🇬🇭 Ghana</option></select>
+          </div>
+          <div>
+            <div class="field-label">Ville <span class="req">*</span></div>
+            <input class="field-input" type="text" value="Dakar">
+          </div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div class="field-label">Stade / Lieu précis <span class="req">*</span></div>
+          <input class="field-input" type="text" value="Stade Léopold Sédar Senghor, Dakar" style="margin-bottom:8px;">
+          <div class="map-placeholder">🗺 Cliquer pour localiser sur la carte — Stade Léopold Sédar Senghor, Dakar</div>
+        </div>
+        <div class="field-row c3">
+          <div>
+            <div class="field-label">Date de début <span class="req">*</span></div>
+            <input class="field-input" type="text" value="06/14/2026">
+          </div>
+          <div>
+            <div class="field-label">Date de fin <span class="req">*</span></div>
+            <input class="field-input" type="text" value="06/21/2026">
+          </div>
+          <div>
+            <div class="field-label">Fuseau horaire</div>
+            <select class="field-input field-select"><option>GMT+0 (Dakar)</option></select>
+          </div>
+        </div>
+        <div class="field-row c2">
+          <div>
+            <div class="field-label">Heure d'ouverture des portes</div>
+            <input class="field-input" type="text" value="08:00 AM">
+          </div>
+          <div>
+            <div class="field-label">Heure du premier coup d'envoi</div>
+            <input class="field-input" type="text" value="09:00 AM">
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Format & Équipes -->
+      <div class="form-section">
+        <div class="fs-header">
+          <div class="fs-num done">3</div>
+          <div class="fs-title">Format & Équipes</div>
+          <span class="fs-badge fs-badge-todo" style="font-size:11px;">↕ Réordonner</span>
+        </div>
+        <div class="field-row c3" style="margin-bottom:14px;">
+          <div>
+            <div class="field-label">Format du tournoi <span class="req">*</span></div>
+            <select class="field-input field-select"><option>Poules + Élimination directe</option></select>
+          </div>
+          <div>
+            <div class="field-label">Nombre d'équipes</div>
+            <input class="field-input" type="number" value="8">
+          </div>
+          <div>
+            <div class="field-label">Joueurs par équipe</div>
+            <input class="field-input" type="number" value="15">
+          </div>
+        </div>
+        <div class="field-label">Slots d'équipes (8/8)</div>
+        <div style="margin-top:8px;">
+          <div class="team-slot filled"><div class="slot-num">1</div><div class="slot-team">Accra FC Academy</div><div class="slot-country">🇬🇭 Ghana</div><div class="slot-badge-confirmed">Confirmé</div></div>
+          <div class="team-slot filled"><div class="slot-num">2</div><div class="slot-team">Académie Djéliba</div><div class="slot-country">🇲🇱 Mali</div><div class="slot-badge-confirmed">Confirmé</div></div>
+          <div class="team-slot filled"><div class="slot-num">3</div><div class="slot-team">Tonnerre de Yaoundé U21</div><div class="slot-country">🇨🇲 Cameroun</div><div class="slot-badge-confirmed">Confirmé</div></div>
+          <div class="team-slot filled"><div class="slot-num">4</div><div class="slot-team">Generation Foot</div><div class="slot-country">🇸🇳 Sénégal</div><div class="slot-badge-confirmed">Confirmé</div></div>
+          <div class="team-slot empty"><div class="slot-num" style="color:var(--t4);">5</div><div class="slot-team" style="color:var(--t3);">Slot libre — invitation en attente</div><div class="slot-badge-open">Ouvert</div></div>
+          <div class="team-slot empty"><div class="slot-num" style="color:var(--t4);">6</div><div class="slot-team" style="color:var(--t3);">Slot libre — invitation en attente</div><div class="slot-badge-open">Ouvert</div></div>
+          <div class="team-slot empty"><div class="slot-num" style="color:var(--t4);">7</div><div class="slot-team" style="color:var(--t3);">Slot libre — invitation en attente</div><div class="slot-badge-open">Ouvert</div></div>
+          <div class="team-slot empty"><div class="slot-num" style="color:var(--t4);">8</div><div class="slot-team" style="color:var(--t3);">Slot libre — invitation en attente</div><div class="slot-badge-open">Ouvert</div></div>
+          <div class="invite-btn">+ Inviter une équipe</div>
+        </div>
+      </div>
+
+      <!-- Section 4: Calendrier -->
+      <div class="form-section">
+        <div class="fs-header">
+          <div class="fs-num done">✓</div>
+          <div class="fs-title">Calendrier des phases</div>
+          <span class="fs-badge fs-badge-done">✓ Défini</span>
+        </div>
+        <div class="phase-item"><div class="phase-dot phase-dot-g">1</div><div class="phase-info"><div class="phase-name">Inscriptions & Qualifications</div><div class="phase-date">Maintenant — 13 juin 2026</div></div></div>
+        <div class="phase-item"><div class="phase-dot phase-dot-gold">2</div><div class="phase-info"><div class="phase-name">Phase de groupes (4 poules × 2)</div><div class="phase-date">14-17 juin 2026</div></div></div>
+        <div class="phase-item"><div class="phase-dot phase-dot-grey">3</div><div class="phase-info"><div class="phase-name">Quarts de finale</div><div class="phase-date">18 juin 2026 · Journée</div></div></div>
+        <div class="phase-item"><div class="phase-dot phase-dot-grey">4</div><div class="phase-info"><div class="phase-name">Demi-finales</div><div class="phase-date">19 juin 2026 · 2 matchs</div></div></div>
+        <div class="phase-item"><div class="phase-dot" style="background:var(--gold);color:#000;">🏆</div><div class="phase-info"><div class="phase-name">Finale & Cérémonie</div><div class="phase-date">21 juin 2026 · Remise des trophées</div></div></div>
+      </div>
+
+      <!-- Section 5: Dotation -->
+      <div class="form-section">
+        <div class="fs-header">
+          <div class="fs-num">5</div>
+          <div class="fs-title">Dotation & Récompenses</div>
+          <span class="fs-badge" style="color:var(--t3);font-size:11px;">↕ À compléter</span>
+        </div>
+        <div class="prize-item"><div class="prize-medal">🥇</div><div class="prize-label">1ère place</div><input class="field-input" type="number" value="5000" style="width:100px;text-align:right;"><span class="prize-currency">EUR</span></div>
+        <div class="prize-item"><div class="prize-medal">🥈</div><div class="prize-label">2ème place</div><input class="field-input" type="number" value="2500" style="width:100px;text-align:right;"><span class="prize-currency">EUR</span></div>
+        <div class="prize-item"><div class="prize-medal">🥉</div><div class="prize-label">3ème place</div><input class="field-input" type="number" value="1000" style="width:100px;text-align:right;"><span class="prize-currency">EUR</span></div>
+        <div class="prize-item"><div class="prize-medal">⭐</div><div class="prize-label">MVP Tournoi</div><input class="field-input" type="text" value="Trophée + contrat ASC Pro" style="flex:1;"><span class="prize-special">Spécial</span></div>
+
+        <div style="margin-top:14px;">
+          <div class="toggle-item">
+            <div class="toggle-info"><div class="toggle-name">🔍 Scouts certifiés présents</div><div class="toggle-sub">Des scouts Pro AfricaSport évalueront les joueurs sur l'événement</div></div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info"><div class="toggle-name">📡 Diffusion live sur la plateforme</div><div class="toggle-sub">Les matchs seront streamés en direct sur AfricaSport Connect</div></div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info"><div class="toggle-name">🏅 Badges et certifications distribués</div><div class="toggle-sub">Les joueurs participants recevront des badges sur leur profil</div></div>
+            <div class="toggle"></div>
+          </div>
+          <div class="toggle-item">
+            <div class="toggle-info"><div class="toggle-name">💳 Inscription payante</div><div class="toggle-sub">Activer un frais d'inscription pour les équipes</div></div>
+            <div class="toggle"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 6: Médias -->
+      <div class="form-section">
+        <div class="fs-header">
+          <div class="fs-num">6</div>
+          <div class="fs-title">Médias & Visuels</div>
+          <span class="fs-badge" style="color:var(--t3);">Optionnel</span>
+        </div>
+        <div class="field-row c2">
+          <div>
+            <div class="field-label">Bannière de l'événement</div>
+            <div class="upload-area">
+              <div class="upload-icon">🖼</div>
+              <div class="upload-label">Glisser-déposer ou cliquer</div>
+              <div class="upload-sub">PNG, JPG, WebP · Min. 1200×630 · Max 5 Mo</div>
+            </div>
+          </div>
+          <div>
+            <div class="field-label">Logo de l'événement</div>
+            <div class="upload-area">
+              <div class="upload-icon">🏆</div>
+              <div class="upload-label">Logo ou trophée</div>
+              <div class="upload-sub">PNG transparent · Min 400×400 · Carré</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="field-label">Vidéo de présentation (optionnel)</div>
+          <div class="upload-area" style="height:80px;">
+            <div style="font-size:13px;color:var(--t3);">▶ Glisser-déposer une vidéo ou coller un lien YouTube/Vimeo</div>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+
+    <!-- Right preview -->
+    <div class="ev-rside">
+      <!-- Preview -->
+      <div class="preview-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-size:10px;font-weight:800;color:var(--t3);letter-spacing:1px;text-transform:uppercase;">Aperçu</div>
+          <span class="tag tag-g" style="font-size:9px;">Tournoi</span>
+        </div>
+        <div class="preview-banner">
+          <div class="preview-trophy">🏆</div>
+        </div>
+        <div class="preview-title">Tournoi AfricaSport U21 — Dakar 2026</div>
+        <div class="preview-sub">Tournoi AfricaSport Connect — Scout Pro</div>
+        <div class="preview-info-row">📍 Stade L.S. Senghor, Dakar, Sénégal</div>
+        <div class="preview-info-row">📅 14 — 21 juin 2026 · 8 jours</div>
+        <div class="preview-info-row">⚽ Football · U21 · Semi-pro · 8 équipes</div>
+        <div class="preview-info-row" style="color:var(--gold);">💰 Dotation totale : €8 500</div>
+        <div class="preview-tags">
+          <span class="tag tag-g" style="font-size:9px;">🔍 Scouts présents</span>
+          <span class="tag tag-blue" style="font-size:9px;">📡 Live</span>
+          <span class="tag tag-g" style="font-size:9px;">✓ Certifié</span>
+        </div>
+      </div>
+
+      <!-- Checklist -->
+      <div class="checklist-card">
+        <div class="cl-title">Checklist publication</div>
+        <div class="cl-item done"><span class="cl-check">✓</span>Nom de l'événement</div>
+        <div class="cl-item done"><span class="cl-check">✓</span>Description complète</div>
+        <div class="cl-item done"><span class="cl-check">✓</span>Lieu & dates confirmés</div>
+        <div class="cl-item done"><span class="cl-check">✓</span>Format du tournoi défini</div>
+        <div class="cl-item todo"><span class="cl-check" style="color:var(--t3);">○</span>Min. 4 équipes connectées</div>
+        <div class="cl-item todo"><span class="cl-check" style="color:var(--t3);">○</span>Dotation finalisée</div>
+        <div class="cl-item todo"><span class="cl-check" style="color:var(--t3);">○</span>Bannière uploadée</div>
+      </div>
+
+      <!-- Pro tip -->
+      <div class="pro-tip">
+        <div class="pro-tip-title">💡 Conseil Pro</div>
+        <div class="pro-tip-text">Les tournois avec <strong>scouts certifiés</strong> et <strong>live streaming</strong> reçoivent en moyenne <strong>4× plus d'inscriptions</strong> sur AfricaSport Connect.</div>
+      </div>
+
+      <!-- Visibility -->
+      <div class="vis-card">
+        <div style="font-size:11px;font-weight:800;color:var(--t);margin-bottom:10px;">Prêt à publier ?</div>
+        <div style="font-size:11px;color:var(--t3);margin-bottom:10px;">Choisis comment ton événement sera accessible à la communauté :</div>
+        <div class="vis-opt selected" onclick="selectVis(this)">
+          <div class="vis-opt-name">🌍 Public — Visible de tous</div>
+          <div class="vis-opt-sub">Tous les utilisateurs peuvent voir et s'inscrire à cet événement</div>
+        </div>
+        <div class="vis-opt" onclick="selectVis(this)">
+          <div class="vis-opt-name">🔗 Lien uniquement</div>
+          <div class="vis-opt-sub">Uniquement les personnes avec le lien direct peuvent y accéder</div>
+        </div>
+        <div class="vis-opt" onclick="selectVis(this)">
+          <div class="vis-opt-name">🔒 Privé — Sur invitation</div>
+          <div class="vis-opt-sub">Seules les équipes invitées auront accès à l'événement</div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="publish-btn">✓ Publier l'événement</button>
+          <button class="draft-btn">💾 Sauvegarder en brouillon</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPage(page){
+  // Feed
+  document.getElementById('screen-feed').style.display = page==='feed' ? '' : 'none';
+  // Event
+  const ev = document.getElementById('page-event');
+  ev.style.display = page==='event' ? 'flex' : 'none';
+  // Nav
+  document.querySelectorAll('.tn-ni').forEach(n=>n.classList.remove('on'));
+  if(page==='event'){document.querySelectorAll('.tn-ni')[3].classList.add('on');}
+  else{document.querySelectorAll('.tn-ni')[0].classList.add('on');}
+}
+
+function setFtab(el){document.querySelectorAll('.ftab').forEach(t=>{t.classList.remove('on');t.classList.add('off');});el.classList.add('on');el.classList.remove('off');}
+
+function toggleLike(el){
+  el.classList.toggle('liked');
+  const svg=el.querySelector('svg');
+  if(el.classList.contains('liked')){svg.style.fill='var(--red)';svg.style.stroke='var(--red)';}
+  else{svg.style.fill='none';svg.style.stroke='currentColor';}
+}
+
+function selectType(el){document.querySelectorAll('.type-card').forEach(c=>{c.classList.remove('selected');c.querySelector('.type-sub').nextElementSibling&&c.querySelector('.type-sub').nextElementSibling.remove();});el.classList.add('selected');const d=document.createElement('div');d.style.cssText='margin-top:8px;font-size:10px;color:var(--g);';d.textContent='✓ Sélectionné';el.appendChild(d);}
+
+function selectVis(el){document.querySelectorAll('.vis-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');}
+
+function toggleToggle(el){el.classList.toggle('on');}
+document.querySelectorAll('.toggle').forEach(t=>t.addEventListener('click',function(){this.classList.toggle('on');}));
+
+// Init
+showPage('feed');
+</script>
+</body>
+</html>

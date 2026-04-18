@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AfricaSport Connect — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --green: #00E676;
+  --green2: #00C853;
+  --green-dim: rgba(0,230,118,0.12);
+  --gold: #FFB300;
+  --bg: #0D0D0F;
+  --bg2: #111214;
+  --bg3: #161719;
+  --card: #1A1C1F;
+  --card2: #1F2124;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #F5F5F7;
+  --muted: #6B7280;
+  --muted2: #9CA3AF;
+  --red: #FF4444;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #1a1a2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* ══ PHONE SHELL ══ */
+.phone-shell {
+  width: 375px;
+  height: 812px;
+  background: var(--bg);
+  border-radius: 44px;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.1),
+    0 40px 120px rgba(0,0,0,0.8),
+    0 0 80px rgba(0,230,118,0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ══ STATUS BAR ══ */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px 0;
+  flex-shrink: 0;
+}
+.status-time { font-size: 15px; font-weight: 600; color: var(--text); }
+.status-icons { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); }
+.status-icons span { display: inline-block; }
+.wifi-icon { width: 16px; height: 11px; position: relative; }
+.battery {
+  width: 22px; height: 11px; border: 1.5px solid var(--text);
+  border-radius: 3px; position: relative;
+  display: flex; align-items: center; padding: 1.5px;
+}
+.battery::after { content:''; position:absolute; right:-4px; top:50%; transform:translateY(-50%); width:3px; height:5px; background:var(--text); border-radius:0 1px 1px 0; }
+.battery-fill { flex:1; height:100%; background:var(--text); border-radius:1px; }
+.dots { display:flex; gap:3px; }
+.dot { width:5px; height:5px; background:rgba(255,255,255,0.6); border-radius:50%; }
+.dot.on { background:var(--text); }
+
+/* ══ HEADER ══ */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  flex-shrink: 0;
+}
+.logo { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); }
+.logo span { color: var(--green); }
+.header-actions { display: flex; gap: 10px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--card); border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text); font-size: 16px;
+  transition: background .2s;
+}
+.icon-btn:hover { background: var(--card2); }
+.icon-btn.green { background: var(--green2); color: #000; }
+
+/* ══ CONTENT AREA ══ */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.content::-webkit-scrollbar { display: none; }
+
+/* ══ SCREEN ══ */
+.screen { display: none; }
+.screen.active { display: block; }
+.screen.active.flex-screen { display: flex; }
+
+/* ══ BOTTOM NAV ══ */
+.bottom-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 10px 10px 20px;
+  flex-shrink: 0;
+  position: relative;
+}
+.nav-item {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  cursor: pointer; padding: 4px 10px;
+  border-radius: 10px; transition: all .2s;
+  color: var(--muted);
+}
+.nav-item.active { color: var(--text); }
+.nav-item svg { width: 24px; height: 24px; }
+.nav-label { font-size: 10px; font-weight: 500; }
+.nav-center-btn {
+  width: 52px; height: 52px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; margin-top: -14px;
+  box-shadow: 0 0 20px rgba(0,230,118,0.4);
+  color: #000; font-size: 24px; font-weight: 300;
+  transition: transform .2s;
+}
+.nav-center-btn:hover { transform: scale(1.08); }
+
+/* ══ HOME FEED ══ */
+.feed-post {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.avatar {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px; flex-shrink: 0;
+  color: #000;
+}
+.avatar.yellow { background: linear-gradient(135deg, #FFB300, #FF8F00); }
+.avatar.blue { background: linear-gradient(135deg, #2196F3, #1565C0); }
+.avatar.purple { background: linear-gradient(135deg, #9C27B0, #6A1B9A); }
+.avatar.green { background: linear-gradient(135deg, #00E676, #00C853); }
+.avatar.orange { background: linear-gradient(135deg, #FF5722, #E64A19); }
+.avatar.teal { background: linear-gradient(135deg, #00BCD4, #00838F); }
+.avatar.pink { background: linear-gradient(135deg, #E91E63, #880E4F); }
+.avatar.red-orange { background: linear-gradient(135deg, #FF7043, #E64A19); }
+.avatar img { width:100%; height:100%; object-fit:cover; border-radius:12px; }
+.post-author { font-size: 14px; font-weight: 600; color: var(--text); }
+.post-time { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.follow-btn {
+  margin-left: auto;
+  background: var(--green);
+  color: #000; font-weight: 700; font-size: 13px;
+  border: none; border-radius: 20px;
+  padding: 6px 14px; cursor: pointer;
+  white-space: nowrap;
+  transition: opacity .2s;
+}
+.follow-btn:hover { opacity: 0.85; }
+.post-text { font-size: 14px; color: var(--muted2); line-height: 1.5; margin-bottom: 12px; }
+.post-media {
+  width: 100%; height: 220px; border-radius: 14px;
+  background: var(--card);
+  overflow: hidden; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+}
+.post-media img { width:100%; height:100%; object-fit:cover; }
+.post-media-placeholder {
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1a2a1a, #0d1a0d);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 60px;
+}
+.media-football {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  position: relative; overflow: hidden;
+}
+.media-football::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220'%3E%3Crect fill='%23162016'/%3E%3Ccircle cx='200' cy='110' r='60' fill='none' stroke='%23334433' stroke-width='2'/%3E%3Crect x='0' y='80' width='20' height='60' fill='%23334433'/%3E%3Crect x='380' y='80' width='20' height='60' fill='%23334433'/%3E%3C/svg%3E") center/cover;
+}
+.media-runner {
+  background: linear-gradient(135deg, #1a1e2e, #0f1420);
+}
+.post-actions { display: flex; align-items: center; gap: 16px; }
+.action-item {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 13px; cursor: pointer;
+  transition: color .2s;
+}
+.action-item:hover { color: var(--green); }
+.action-item.liked { color: #FF4444; }
+.action-item svg { width: 18px; height: 18px; }
+.action-save { margin-left: auto; }
+
+/* ══ SEARCH SCREEN ══ */
+.search-bar-wrap { padding: 8px 20px 12px; }
+.search-input-row { display: flex; align-items: center; gap: 10px; }
+.search-field {
+  flex: 1; background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--muted); font-size: 14px;
+}
+.cancel-btn { color: var(--green); font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.filter-chips { display: flex; gap: 8px; overflow-x: auto; padding: 0 20px 12px; scrollbar-width: none; }
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; padding: 7px 14px;
+  border-radius: 20px; font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; border: none;
+  transition: all .2s;
+}
+.chip.active { background: var(--green); color: #000; }
+.chip.inactive { background: var(--card); color: var(--muted2); border: 1px solid var(--border); }
+
+/* ══ MESSAGES SCREEN ══ */
+.msg-search {
+  margin: 8px 20px 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--muted); font-size: 14px;
+}
+.msg-tabs { display: flex; padding: 0 20px; margin-bottom: 4px; }
+.msg-tab { flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+.msg-tab.active { color: var(--green); border-bottom-color: var(--green); }
+.conv-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 20px; cursor: pointer; transition: background .15s;
+}
+.conv-item:hover { background: var(--card); }
+.conv-info { flex: 1; min-width: 0; }
+.conv-name { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.conv-preview { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.conv-time { font-size: 11px; color: var(--muted); }
+.conv-badge {
+  min-width: 20px; height: 20px; background: var(--green);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #000; padding: 0 5px;
+}
+
+/* ══ PROFILE SCREEN ══ */
+.profile-header-bg {
+  height: 160px;
+  background: linear-gradient(180deg, #0a1a0f 0%, #0d2010 100%);
+  position: relative;
+}
+.profile-header-bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 30% 50%, rgba(0,200,83,0.15) 0%, transparent 60%);
+}
+.profile-content { padding: 0 20px 20px; }
+.profile-avatar-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-top: -30px; margin-bottom: 12px;
+}
+.profile-av {
+  width: 68px; height: 68px; border-radius: 18px;
+  background: var(--green); display: flex;
+  align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; color: #000;
+  border: 3px solid var(--bg);
+  position: relative;
+}
+.edit-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 14px;
+  font-size: 13px; font-weight: 600; color: var(--text);
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+}
+.profile-name { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.profile-handle { font-size: 13px; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.profile-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.pbadge {
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; gap: 4px;
+}
+.pbadge-certified { background: rgba(0,230,118,0.12); color: var(--green); border: 1px solid rgba(0,230,118,0.3); }
+.pbadge-pro { background: rgba(33,150,243,0.12); color: #64B5F6; border: 1px solid rgba(33,150,243,0.3); }
+.pbadge-top { background: rgba(255,179,0,0.12); color: var(--gold); border: 1px solid rgba(255,179,0,0.3); }
+.profile-bio { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.profile-stats-row {
+  background: var(--card); border-radius: 14px;
+  display: flex; padding: 14px; gap: 0;
+  margin-bottom: 14px;
+}
+.pstat { flex: 1; text-align: center; }
+.pstat + .pstat { border-left: 1px solid var(--border); }
+.pstat-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); }
+.pstat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+.modify-btn {
+  width: 100%; background: var(--green);
+  color: #000; font-weight: 700; font-size: 15px;
+  border: none; border-radius: 12px; padding: 13px;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 8px;
+  margin-bottom: 14px; transition: opacity .2s;
+}
+.modify-btn:hover { opacity: 0.88; }
+.profile-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.ptab { flex: 1; text-align: center; padding: 10px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+.ptab.active { color: var(--green); border-bottom-color: var(--green); }
+.media-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; }
+.media-thumb {
+  aspect-ratio: 1; background: var(--card);
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.media-thumb-img { width:100%; height:100%; object-fit:cover; }
+.media-placeholder-green { background: linear-gradient(135deg, #0d2a1a, #102010); }
+.media-placeholder-blue { background: linear-gradient(135deg, #0d1a2a, #101020); }
+.media-placeholder-grey { background: linear-gradient(135deg, #1a1a2a, #0f0f1a); }
+
+/* ══ SUBSCRIPTION SCREEN ══ */
+.subscription-wrap { padding: 20px; }
+.sub-header { text-align: center; margin-bottom: 28px; }
+.sub-label { font-size: 11px; font-weight: 700; color: var(--green); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+.sub-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+.sub-sub { font-size: 14px; color: var(--muted); }
+.plan-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 22px;
+  margin-bottom: 16px; position: relative;
+}
+.plan-card.highlighted {
+  background: #0d2015;
+  border-color: rgba(0,230,118,0.3);
+}
+.plan-badge-tag {
+  position: absolute; top: 18px; right: 18px;
+  background: var(--green); color: #000;
+  font-size: 11px; font-weight: 700; padding: 4px 10px;
+  border-radius: 20px; display: flex; align-items: center; gap: 4px;
+}
+.plan-badge-current {
+  position: absolute; top: 18px; right: 18px;
+  background: var(--card2); color: var(--muted);
+  font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+}
+.plan-price { font-family: 'Syne', sans-serif; font-size: 38px; font-weight: 800; color: var(--text); }
+.plan-price span { font-size: 20px; font-weight: 400; color: var(--muted); }
+.plan-name { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 16px; margin-top: 4px; }
+.plan-price.green { color: var(--green); }
+.feature-list { list-style: none; margin-bottom: 20px; }
+.feature-item { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; color: var(--muted2); }
+.feature-check { width: 20px; height: 20px; border-radius: 5px; background: rgba(0,230,118,0.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; color: var(--green); }
+.feature-x { width: 20px; height: 20px; border-radius: 5px; background: rgba(255,68,68,0.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; color: var(--red); }
+.plan-btn {
+  width: 100%; padding: 14px; border-radius: 12px;
+  font-size: 15px; font-weight: 700; border: none;
+  cursor: pointer; transition: all .2s;
+}
+.plan-btn-outline { background: var(--card2); color: var(--text); }
+.plan-btn-green { background: var(--green); color: #000; }
+.plan-btn-green:hover { opacity: 0.88; }
+
+/* ══ OPPORTUNITIES SCREEN ══ */
+.opp-wrap { padding: 0 20px 20px; }
+.opp-banner {
+  background: linear-gradient(135deg, #0a2015, #0d2a18);
+  border: 1px solid rgba(0,230,118,0.2);
+  border-radius: 18px; padding: 18px;
+  margin-bottom: 20px; position: relative; overflow: hidden;
+}
+.opp-banner::before {
+  content: '';
+  position: absolute; top: -20px; right: -20px;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle, rgba(0,200,83,0.15), transparent 70%);
+}
+.opp-banner-label { font-size: 10px; font-weight: 700; color: var(--green); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.opp-banner-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
+.opp-banner-sub { font-size: 13px; color: var(--muted2); margin-bottom: 16px; }
+.opp-stats-row { display: flex; gap: 10px; }
+.opp-stat {
+  flex: 1; background: rgba(255,255,255,0.05);
+  border-radius: 10px; padding: 10px;
+  text-align: center;
+}
+.opp-stat-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); }
+.opp-stat-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.section-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+.opp-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px;
+  margin-bottom: 14px; cursor: pointer;
+  transition: border-color .2s;
+}
+.opp-card:hover { border-color: rgba(0,230,118,0.3); }
+.opp-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.opp-card-meta { flex: 1; }
+.opp-card-name { font-size: 15px; font-weight: 700; color: var(--text); }
+.opp-card-org { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.opp-card-time { font-size: 11px; color: var(--muted); }
+.opp-tags-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.opp-tag {
+  padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+}
+.opp-tag-scout { background: rgba(33,150,243,0.12); color: #64B5F6; }
+.opp-tag-cert { background: rgba(0,230,118,0.1); color: var(--green); }
+.opp-tag-academy { background: rgba(255,179,0,0.1); color: var(--gold); }
+.opp-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; flex-shrink: 0; }
+.opp-message { font-size: 13px; color: var(--muted2); line-height: 1.5; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.opp-location-tags { display: flex; gap: 6px; margin-bottom: 14px; }
+.loc-tag { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--card2); color: var(--muted2); display: flex; align-items: center; gap: 4px; }
+.opp-actions { display: flex; gap: 10px; }
+.btn-accept {
+  flex: 1; background: var(--green); color: #000;
+  font-weight: 700; font-size: 14px; border: none;
+  border-radius: 10px; padding: 11px;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 6px;
+}
+.btn-details {
+  background: transparent; color: var(--muted2);
+  font-weight: 600; font-size: 14px;
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 11px 16px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ══ SCOUT DETAIL SCREEN ══ */
+.scout-detail { padding: 0; }
+.scout-hero {
+  height: 180px;
+  background: linear-gradient(160deg, #0a1a0f 0%, #0d2010 60%, #091510 100%);
+  position: relative; overflow: hidden;
+  display: flex; align-items: flex-end; padding: 20px;
+}
+.scout-hero::before {
+  content: '';
+  position: absolute; top: -40px; left: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,150,60,0.2), transparent 70%);
+}
+.scout-back {
+  position: absolute; top: 20px; left: 20px;
+  width: 36px; height: 36px; background: rgba(0,0,0,0.4);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text); font-size: 18px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.scout-top-actions { position: absolute; top: 20px; right: 20px; display: flex; gap: 8px; }
+.scout-top-btn {
+  width: 36px; height: 36px; background: rgba(0,0,0,0.4);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text); font-size: 16px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.scout-club { display: flex; align-items: center; gap: 12px; }
+.club-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: linear-gradient(135deg, #1a3a6a, #0d2040);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; border: 1px solid rgba(255,255,255,0.1);
+}
+.club-info .club-name { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); }
+.club-info .club-sub { font-size: 13px; color: var(--muted2); margin-top: 2px; }
+.scout-body { padding: 16px 20px; }
+.recruiter-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+.recruiter-info { flex: 1; }
+.recruiter-name { font-size: 15px; font-weight: 700; color: var(--text); }
+.recruiter-role { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.online-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; }
+.msg-btn-sm {
+  width: 34px; height: 34px; background: var(--green-dim);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--green); font-size: 16px;
+}
+.section-label {
+  font-size: 10px; font-weight: 700; color: var(--muted);
+  letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px;
+}
+.type-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.type-tag {
+  padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; gap: 5px;
+}
+.type-essai { background: rgba(0,230,118,0.1); color: var(--green); }
+.type-contrat { background: rgba(255,179,0,0.1); color: var(--gold); }
+.type-lieu { background: rgba(255,87,34,0.1); color: #FF7043; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.detail-box { background: var(--card); border-radius: 12px; padding: 12px; }
+.detail-box-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 4px; }
+.detail-box-val { font-size: 15px; font-weight: 700; color: var(--text); }
+.detail-box-val.green { color: var(--green); }
+.detail-box-val.gold { color: var(--gold); }
+.detail-box-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.recruiter-msg {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px; margin-bottom: 14px;
+}
+.msg-quote { font-size: 13px; color: var(--muted2); line-height: 1.65; position: relative; padding-left: 12px; margin-bottom: 12px; }
+.msg-quote::before { content: '"'; position: absolute; left: 0; top: 0; color: var(--green); font-size: 18px; font-weight: 700; }
+.msg-timestamp { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.data-safe { display: flex; gap: 12px; margin-bottom: 20px; }
+.safe-tag { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.scout-actions { display: flex; gap: 10px; }
+.btn-accept-big {
+  flex: 1; background: var(--green); color: #000;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px;
+  border: none; border-radius: 14px; padding: 15px;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 6px;
+}
+.btn-refuse-big {
+  flex: 1; background: rgba(255,68,68,0.08); color: var(--red);
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px;
+  border: 1px solid rgba(255,68,68,0.2); border-radius: 14px; padding: 15px;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 6px;
+}
+
+/* ══ EDIT PROFILE ══ */
+.edit-wrap { padding: 0 20px 20px; }
+.edit-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; }
+.back-btn { width: 36px; height: 36px; background: var(--card); border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text); font-size: 18px; border: 1px solid var(--border); }
+.edit-title { font-size: 17px; font-weight: 700; color: var(--text); }
+.save-btn { background: var(--green); color: #000; font-weight: 700; font-size: 14px; border: none; border-radius: 10px; padding: 8px 16px; cursor: pointer; }
+.avatar-edit-center { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 0; }
+.avatar-edit {
+  width: 80px; height: 80px; border-radius: 20px;
+  background: var(--green); display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 32px; color: #000;
+  position: relative;
+}
+.avatar-edit-icon {
+  position: absolute; bottom: -6px; right: -6px;
+  width: 24px; height: 24px; background: var(--card);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--bg); font-size: 12px;
+}
+.avatar-actions { display: flex; gap: 16px; }
+.av-action { font-size: 13px; font-weight: 600; color: var(--green); cursor: pointer; }
+.av-action + .av-action { color: var(--muted2); }
+.edit-field { border-bottom: 1px solid var(--border); padding: 14px 0; display: flex; align-items: center; }
+.edit-field-label { font-size: 12px; color: var(--muted); width: 70px; flex-shrink: 0; }
+.edit-field-val { flex: 1; font-size: 15px; color: var(--text); }
+.edit-field-arrow { color: var(--muted); font-size: 14px; }
+.social-section { margin-top: 20px; margin-bottom: 16px; }
+.social-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+.social-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.social-platform { font-size: 14px; font-weight: 700; }
+.social-platform.instagram { color: #E91E63; }
+.social-platform.youtube { color: #FF0000; }
+.social-handle { font-size: 14px; color: var(--muted2); }
+.credibility-card {
+  background: #0a2015; border: 1px solid rgba(0,230,118,0.2);
+  border-radius: 14px; padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  margin-top: 20px;
+}
+.cred-left { }
+.cred-label { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+.cred-score { font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; color: var(--green); line-height: 1; }
+.cred-desc { font-size: 12px; color: var(--muted2); margin-top: 4px; }
+.cred-top { font-size: 11px; color: var(--muted); }
+.cred-ring-wrap { margin-left: auto; }
+.cred-ring {
+  width: 56px; height: 56px; position: relative;
+}
+.cred-ring svg { transform: rotate(-90deg); }
+.cred-ring-label {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--green);
+}
+
+/* ══ STATS SCREEN ══ */
+.stats-wrap { padding: 0 20px 20px; }
+.stats-header-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.stats-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: var(--text); }
+.stats-action-btns { display: flex; gap: 8px; }
+.stats-action-btn {
+  width: 36px; height: 36px; background: var(--card);
+  border-radius: 10px; border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px;
+}
+.stats-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+.stats-tab { flex: 1; text-align: center; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+.stats-tab.active { color: var(--green); border-bottom-color: var(--green); }
+.stats-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+.stats-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.stats-card-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: var(--text); }
+.stats-dot { width: 8px; height: 8px; border-radius: 50%; }
+.stats-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.stats-row-label { font-size: 13px; color: var(--muted2); width: 90px; flex-shrink: 0; }
+.stats-bar-wrap { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.stats-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--green2), var(--green)); }
+.stats-row-end { font-size: 11px; color: var(--muted); min-width: 60px; text-align: right; }
+.credibility-highlight {
+  background: linear-gradient(135deg, #0a2015, #0d1a0f);
+  border: 1px solid rgba(0,230,118,0.2);
+  border-radius: 14px; padding: 14px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+.cred-hl-icon { font-size: 22px; }
+.cred-hl-text { font-size: 13px; color: var(--muted2); flex: 1; }
+.cred-hl-pct { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--green); }
+.dossier-tabs-wrap { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.dossier-tab { padding: 5px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.dossier-tab.active { background: var(--green); color: #000; }
+.dossier-tab.inactive { color: var(--muted); }
+
+/* ══ STORIES ══ */
+.stories-row { display:flex; gap:10px; padding:8px 20px 16px; overflow-x:auto; scrollbar-width:none; }
+.stories-row::-webkit-scrollbar { display:none; }
+.story-item { flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; }
+.story-ring { width:60px; height:60px; border-radius:18px; padding:2.5px; background:linear-gradient(135deg,var(--green),#00BCD4); }
+.story-ring.seen { background:linear-gradient(135deg,rgba(255,255,255,0.15),rgba(255,255,255,0.1)); }
+.story-av { width:100%; height:100%; border-radius:15px; background:var(--card); border:2px solid var(--bg); overflow:hidden; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; color:#000; }
+.story-av img { width:100%; height:100%; object-fit:cover; }
+.story-name { font-size:10px; color:var(--muted2); text-align:center; max-width:60px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.story-add { flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; }
+.story-add-ring { width:60px; height:60px; border-radius:18px; background:var(--card); border:1.5px dashed var(--border2); display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--green); }
+
+/* ══ TRENDING BANNER ══ */
+.trending-banner { margin:0 20px 16px; background:linear-gradient(135deg,#0a2a18,#0d3020); border:1px solid rgba(0,230,118,0.2); border-radius:16px; padding:14px 16px; display:flex; align-items:center; gap:12px; }
+.trending-icon { font-size:26px; }
+.trending-text { flex:1; }
+.trending-label { font-size:10px; font-weight:700; color:var(--green); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:3px; }
+.trending-title { font-size:13px; font-weight:600; color:var(--text); line-height:1.4; }
+
+/* ══ CHAT SCREEN ══ */
+.chat-header { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.chat-back { width:36px; height:36px; background:var(--card); border-radius:10px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text); font-size:18px; flex-shrink:0; }
+.chat-contact { flex:1; }
+.chat-contact-name { font-size:15px; font-weight:700; color:var(--text); }
+.chat-contact-status { font-size:11px; color:var(--green); display:flex; align-items:center; gap:4px; margin-top:1px; }
+.chat-actions-row { display:flex; gap:8px; }
+.chat-body { padding:14px 16px; display:flex; flex-direction:column; gap:10px; overflow-y:auto; flex:1; scrollbar-width:none; }
+.chat-body::-webkit-scrollbar { display:none; }
+.msg-group { display:flex; flex-direction:column; }
+.msg-bubble { max-width:78%; padding:10px 14px; font-size:13px; line-height:1.5; }
+.msg-bubble.them { background:var(--card); color:var(--text); border-radius:4px 16px 16px 16px; align-self:flex-start; }
+.msg-bubble.me { background:var(--green); color:#000; font-weight:500; border-radius:16px 4px 16px 16px; align-self:flex-end; }
+.msg-time-row { font-size:10px; color:var(--muted); margin-top:3px; }
+.msg-time-row.me { text-align:right; }
+.chat-date-sep { text-align:center; font-size:11px; color:var(--muted); padding:8px 0; }
+.chat-input-bar { display:flex; align-items:center; gap:8px; padding:10px 14px; border-top:1px solid var(--border); background:var(--bg2); flex-shrink:0; }
+.chat-input { flex:1; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:9px 14px; font-size:13px; color:var(--text); font-family:'Inter',sans-serif; outline:none; }
+.chat-input::placeholder { color:var(--muted); }
+.chat-send { width:38px; height:38px; background:var(--green); border-radius:50%; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; flex-shrink:0; }
+
+/* ══ SUBSCRIPTION v2 ══ */
+.sub-wrap-v2 { padding:20px; background:linear-gradient(180deg,#0f0c29,#1a1640); min-height:100%; }
+.sub-header-v2 { text-align:center; margin-bottom:24px; }
+.sub-label-v2 { font-size:11px; font-weight:700; color:#A78BFA; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+.sub-title-v2 { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; color:#fff; margin-bottom:6px; }
+.sub-sub-v2 { font-size:13px; color:rgba(255,255,255,0.45); }
+.sub-plan { background:linear-gradient(135deg,#1e1b4b,#2a2760); border-radius:20px; padding:22px; margin-bottom:14px; position:relative; overflow:hidden; }
+.sub-plan.pop { background:linear-gradient(135deg,#2e2a72,#3d3a8e); border:1px solid rgba(139,92,246,0.45); }
+.sub-badge-first { position:absolute; top:16px; right:16px; background:rgba(139,92,246,0.2); color:#C4B5FD; border:1px solid rgba(139,92,246,0.35); font-size:10px; font-weight:700; padding:4px 10px; border-radius:20px; }
+.sub-badge-pop { position:absolute; top:16px; right:16px; background:linear-gradient(135deg,#7C3AED,#EC4899); color:#fff; font-size:10px; font-weight:700; padding:4px 10px; border-radius:20px; }
+.sub-price { font-family:'Syne',sans-serif; font-size:34px; font-weight:800; color:#fff; line-height:1; }
+.sub-price .per { font-size:14px; font-weight:400; color:rgba(255,255,255,0.45); vertical-align:middle; }
+.sub-plan-name { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:#fff; margin:6px 0 4px; }
+.sub-tagline { font-size:12px; color:rgba(255,255,255,0.4); margin-bottom:16px; }
+.sub-feat { display:flex; align-items:center; gap:10px; padding:5px 0; font-size:13px; color:rgba(255,255,255,0.8); }
+.sub-feat-icon { width:20px; height:20px; background:rgba(139,92,246,0.22); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; color:#C4B5FD; flex-shrink:0; }
+.sub-btn { width:100%; padding:13px; border-radius:12px; font-size:15px; font-weight:700; border:none; cursor:pointer; margin-top:18px; transition:opacity .2s; }
+.sub-btn.purple { background:linear-gradient(135deg,#7C3AED,#EC4899); color:#fff; }
+.sub-btn.outline { background:transparent; border:1px solid rgba(139,92,246,0.4); color:#A78BFA; }
+.sub-btn:hover { opacity:0.88; }
+
+/* ══ ANIMATIONS ══ */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.screen.active { animation: fadeIn .25s ease; }
+
+/* ══ OUTER NAV ══ */
+.outer-nav {
+  display: flex; gap: 10px; justify-content: center;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.outer-btn {
+  padding: 7px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.6);
+  transition: all .2s;
+}
+.outer-btn.active { background: var(--green); color: #000; border-color: var(--green); }
+.outer-btn:hover { color: var(--green); border-color: var(--green); }
+
+.app-title {
+  text-align: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<div style="display:flex; flex-direction:column; align-items:center;">
+  <p class="app-title">AfricaSport Connect — Prototype Interactif</p>
+
+  <!-- NAVIGATION ÉCRANS -->
+  <div class="outer-nav">
+    <button class="outer-btn active" onclick="showScreen('home')">🏠 Accueil</button>
+    <button class="outer-btn" onclick="showScreen('search')">🔍 Découvrir</button>
+    <button class="outer-btn" onclick="showScreen('opportunities')">🎯 Opportunités</button>
+    <button class="outer-btn" onclick="showScreen('messages')">💬 Messages</button>
+    <button class="outer-btn" onclick="showScreen('profile')">👤 Profil</button>
+    <button class="outer-btn" onclick="showScreen('subscription')">⭐ Abonnement</button>
+    <button class="outer-btn" onclick="showScreen('edit-profile')">✏️ Éditer Profil</button>
+    <button class="outer-btn" onclick="showScreen('scout-detail')">📋 Détail Offre</button>
+    <button class="outer-btn" onclick="showScreen('stats')">📊 Stats</button>
+  </div>
+
+  <!-- PHONE -->
+  <div class="phone-shell">
+
+    <!-- STATUS BAR -->
+    <div class="status-bar" id="statusBar">
+      <span class="status-time" id="statusTime">12:34</span>
+      <div class="status-icons">
+        <div class="dots"><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div>
+        <span style="font-size:13px; font-weight:600; margin:0 2px;">WiFi</span>
+        <div class="battery"><div class="battery-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content" id="contentArea">
+
+      <!-- ══ HOME FEED ══ -->
+      <div class="screen active" id="screen-home">
+        <div class="app-header">
+          <div class="logo">Africa<span>Sport</span></div>
+          <div class="header-actions">
+            <button class="icon-btn">🔔</button>
+            <button class="icon-btn">🔍</button>
+          </div>
+        </div>
+
+        <!-- STORIES -->
+        <div class="stories-row">
+          <div class="story-add">
+            <div class="story-add-ring">+</div>
+            <span class="story-name">Ma story</span>
+          </div>
+          <div class="story-item">
+            <div class="story-ring">
+              <div class="story-av"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80" alt=""></div>
+            </div>
+            <span class="story-name">Koné M.</span>
+          </div>
+          <div class="story-item">
+            <div class="story-ring">
+              <div class="story-av" style="background:linear-gradient(135deg,#FFB300,#FF8F00);color:#000;">A</div>
+            </div>
+            <span class="story-name">Arya G.</span>
+          </div>
+          <div class="story-item">
+            <div class="story-ring">
+              <div class="story-av"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&q=80" alt=""></div>
+            </div>
+            <span class="story-name">Fatou D.</span>
+          </div>
+          <div class="story-item">
+            <div class="story-ring seen">
+              <div class="story-av"><img src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=80&q=80" alt=""></div>
+            </div>
+            <span class="story-name">Seun A.</span>
+          </div>
+          <div class="story-item">
+            <div class="story-ring seen">
+              <div class="story-av" style="background:linear-gradient(135deg,#2196F3,#1565C0);color:#fff;">S</div>
+            </div>
+            <span class="story-name">Sophie L.</span>
+          </div>
+        </div>
+
+        <!-- TRENDING BANNER -->
+        <div class="trending-banner">
+          <div class="trending-icon">🔥</div>
+          <div class="trending-text">
+            <div class="trending-label">Tendance cette semaine</div>
+            <div class="trending-title">CAN 2026 — 12 joueurs africains signalés par des recruteurs européens</div>
+          </div>
+          <div style="font-size:18px;color:var(--muted);">›</div>
+        </div>
+
+        <!-- Post 1 - Koné Moussa -->
+        <div class="feed-post">
+          <div class="post-header">
+            <div class="avatar yellow" style="background:linear-gradient(135deg,#FF8F00,#FF6F00);">
+              <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=80&q=80" alt="">
+            </div>
+            <div>
+              <div class="post-author">Koné Moussa</div>
+              <div class="post-time">Il y a 1 heure</div>
+            </div>
+            <button class="follow-btn">+ Suivre</button>
+          </div>
+          <div class="post-text">Quelques jonglés pour me mettre en jambe 🔥🏆 #football #africasport</div>
+          <div class="post-media media-football">
+            <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0f1a0a,#162010);display:flex;align-items:center;justify-content:center;font-size:70px;">⚽</div>
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,0.6)100%);"></div>
+            <div style="position:absolute;bottom:10px;left:12px;font-size:12px;color:rgba(255,255,255,0.7);">🎬 Vidéo · 0:48</div>
+          </div>
+          <div class="post-actions">
+            <div class="action-item liked">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              300
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              78
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </div>
+            <div class="action-item action-save">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 21 12 16 5 21 5 3 19 3 19 21"></polygon></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post 2 - Arya Greyjoy -->
+        <div class="feed-post">
+          <div class="post-header">
+            <div class="avatar" style="background:linear-gradient(135deg,#FFB300,#FF8F00);">A</div>
+            <div>
+              <div class="post-author">Arya Greyjoy</div>
+              <div class="post-time">Il y a 2 heures</div>
+            </div>
+            <button class="follow-btn">+ Suivre</button>
+          </div>
+          <div class="post-text">Fin de mon marathon ! 🏃‍♀️🎉 #running #africasport</div>
+          <div class="post-media" style="background:linear-gradient(135deg,#0d1520,#101825);">
+            <div style="font-size:70px;">🏃‍♀️</div>
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,0.6)100%);"></div>
+          </div>
+          <div class="post-actions">
+            <div class="action-item liked">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              300
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              879
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </div>
+            <div class="action-item action-save">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 21 12 16 5 21 5 3 19 3 19 21"></polygon></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post 3 - Fatou Diallo -->
+        <div class="feed-post">
+          <div class="post-header">
+            <div class="avatar" style="background:linear-gradient(135deg,#00BCD4,#006064); overflow:hidden;">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&q=80" alt="">
+            </div>
+            <div>
+              <div class="post-author">Fatou Diallo</div>
+              <div class="post-time">Il y a 3 heures</div>
+            </div>
+            <button class="follow-btn">+ Suivre</button>
+          </div>
+          <div class="post-text">Séance de basket intensité maximale 🏀💥 Prête pour le tournoi national ! #basketball #africa</div>
+          <div class="post-media" style="border-radius:14px; overflow:hidden; margin-bottom:12px;">
+            <img src="https://images.unsplash.com/photo-1546519638405-a9f23de7eb5f?w=400&h=220&fit=crop&q=80" alt="Basketball" style="width:100%;height:100%;object-fit:cover;">
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,0.55)100%);"></div>
+            <div style="position:absolute;bottom:10px;left:12px;display:flex;align-items:center;gap:6px;">
+              <div style="width:28px;height:28px;background:rgba(0,0,0,0.5);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;">▶</div>
+              <span style="font-size:12px;color:rgba(255,255,255,0.8);">1:12</span>
+            </div>
+          </div>
+          <div class="post-actions">
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              214
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              45
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </div>
+            <div class="action-item action-save">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 21 12 16 5 21 5 3 19 3 19 21"></polygon></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post 4 - Seun Adeyemi -->
+        <div class="feed-post">
+          <div class="post-header">
+            <div class="avatar" style="background:linear-gradient(135deg,#FF5722,#E64A19); overflow:hidden;">
+              <img src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=80&q=80" alt="">
+            </div>
+            <div>
+              <div class="post-author">Seun Adeyemi</div>
+              <div class="post-time">Il y a 5 heures</div>
+            </div>
+            <button class="follow-btn" style="background:var(--card);color:var(--muted2);border:1px solid var(--border);">Suivi</button>
+          </div>
+          <div class="post-text">Entraînement matinal avant le lever du soleil ☀️🏋️ La discipline fait la différence. #fitness #nigeriasport</div>
+          <div class="post-media" style="border-radius:14px; overflow:hidden; margin-bottom:12px;">
+            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=220&fit=crop&q=80" alt="Fitness" style="width:100%;height:100%;object-fit:cover;">
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,0.5)100%);"></div>
+          </div>
+          <div class="post-actions">
+            <div class="action-item liked">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              587
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              92
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </div>
+            <div class="action-item action-save">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 21 12 16 5 21 5 3 19 3 19 21"></polygon></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post 5 - Amara Kouyaté -->
+        <div class="feed-post">
+          <div class="post-header">
+            <div class="avatar" style="background:linear-gradient(135deg,#9C27B0,#6A1B9A);">AM</div>
+            <div>
+              <div class="post-author">Amara Kouyaté</div>
+              <div class="post-time">Hier</div>
+            </div>
+            <button class="follow-btn">+ Suivre</button>
+          </div>
+          <div class="post-text">Premier but en professionnel 🥹⚽ Tout le travail paie toujours. Merci à toute l'équipe ! #football #africasport #dream</div>
+          <div class="post-media" style="border-radius:14px; overflow:hidden; margin-bottom:12px;">
+            <img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=400&h=220&fit=crop&q=80" alt="Football" style="width:100%;height:100%;object-fit:cover;">
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,0.6)100%);"></div>
+            <div style="position:absolute;top:10px;right:12px;background:var(--green);color:#000;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;">🏆 Top post</div>
+          </div>
+          <div class="post-actions">
+            <div class="action-item liked">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              1.2k
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              304
+            </div>
+            <div class="action-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </div>
+            <div class="action-item action-save">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="color:var(--green);"><polygon points="19 21 12 16 5 21 5 3 19 3 19 21"></polygon></svg>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:20px;"></div>
+      </div>
+
+      <!-- ══ SEARCH ══ -->
+      <div class="screen" id="screen-search">
+        <div class="search-bar-wrap">
+          <div class="search-input-row">
+            <div class="search-field">
+              <span style="font-size:14px;">🔍</span>
+              <span style="color:var(--muted);">Rechercher...</span>
+            </div>
+            <span class="cancel-btn">Annuler</span>
+          </div>
+        </div>
+        <div class="filter-chips">
+          <button class="chip active">Pour toi</button>
+          <button class="chip inactive">⚽ Football</button>
+          <button class="chip inactive">🏀 Basket</button>
+          <button class="chip inactive">🏃 Athlétisme</button>
+          <button class="chip inactive">🎾 Tennis</button>
+          <button class="chip inactive">🏊 Natation</button>
+        </div>
+
+        <div class="feed-post">
+          <div class="post-header">
+            <div class="avatar" style="background:linear-gradient(135deg,#FFB300,#FF8F00);">A</div>
+            <div>
+              <div class="post-author">Arya Greyjoy</div>
+              <div class="post-time">Il y a 2 heures</div>
+            </div>
+            <button class="follow-btn">+ Suivre</button>
+          </div>
+          <div class="post-text">Just finished a marathon! 🏃‍♀️🎉</div>
+          <div class="post-media" style="background:linear-gradient(135deg,#0d1520,#101825);">
+            <div style="font-size:70px;">🏃‍♀️</div>
+          </div>
+          <div class="post-actions">
+            <div class="action-item liked">❤️ 300</div>
+            <div class="action-item">💬 70</div>
+            <div class="action-item">📤</div>
+            <div class="action-item action-save">🔖</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ MESSAGES ══ -->
+      <div class="screen" id="screen-messages">
+        <div class="app-header">
+          <div class="logo">Africa<span>Sport</span></div>
+          <button class="icon-btn">🔍</button>
+        </div>
+
+        <div class="msg-search">
+          <span style="font-size:14px;">🔍</span>
+          <span style="color:var(--muted);">Rechercher une conversation...</span>
+        </div>
+
+        <div class="msg-tabs">
+          <div class="msg-tab active">Favoris</div>
+          <div class="msg-tab">Demandes</div>
+        </div>
+
+        <!-- Conv items -->
+        <div class="conv-item" onclick="showScreen('chat')">
+          <div class="avatar green" style="position:relative;">N
+            <div style="position:absolute;bottom:0;right:0;width:10px;height:10px;background:var(--green);border-radius:50%;border:2px solid var(--bg);"></div>
+          </div>
+          <div class="conv-info">
+            <div class="conv-name">Nadia Benali</div>
+            <div class="conv-preview">Tu seras dispo cette semaine ?</div>
+          </div>
+          <div class="conv-meta">
+            <span class="conv-time">1m</span>
+            <span class="conv-badge">3</span>
+          </div>
+        </div>
+
+        <div class="conv-item" onclick="showScreen('chat')">
+          <div class="avatar blue">S</div>
+          <div class="conv-info">
+            <div class="conv-name">Sophie Leclerc</div>
+            <div class="conv-preview">Félicitations pour ta victoire !</div>
+          </div>
+          <div class="conv-meta">
+            <span class="conv-time">9:15 AM</span>
+          </div>
+        </div>
+
+        <div class="conv-item">
+          <div class="avatar" style="background:linear-gradient(135deg,#7B1FA2,#4A148C); font-size:22px; color:#fff;">🎾</div>
+          <div class="conv-info">
+            <div class="conv-name">Club de Tennis</div>
+            <div class="conv-preview">Nouveau tournoi ce weekend !</div>
+          </div>
+          <div class="conv-meta">
+            <span class="conv-time">8:00 AM</span>
+            <span class="conv-badge">1</span>
+          </div>
+        </div>
+
+        <div class="conv-item">
+          <div class="avatar red-orange" style="font-size:22px; color:#fff;">🎾</div>
+          <div class="conv-info">
+            <div class="conv-name">Club de Tennis</div>
+            <div class="conv-preview">Nouveau tournoi ce weekend !</div>
+          </div>
+          <div class="conv-meta">
+            <span class="conv-time">8:00 AM</span>
+            <span class="conv-badge">1</span>
+          </div>
+        </div>
+
+        <div class="conv-item">
+          <div class="avatar teal" style="font-size:22px; color:#fff;">🎾</div>
+          <div class="conv-info">
+            <div class="conv-name">Club de Tennis</div>
+            <div class="conv-preview">Nouveau tournoi ce weekend !</div>
+          </div>
+          <div class="conv-meta">
+            <span class="conv-time">8:00 AM</span>
+            <span class="conv-badge">2</span>
+          </div>
+        </div>
+
+        <div class="conv-item">
+          <div class="avatar pink">M</div>
+          <div class="conv-info">
+            <div class="conv-name">Marc Touré</div>
+            <div class="conv-preview">Super profil, on se retrouve demain ?</div>
+          </div>
+          <div class="conv-meta">
+            <span class="conv-time">Hier</span>
+          </div>
+        </div>
+
+        <div class="conv-item">
+          <div class="avatar orange">D</div>
+          <div class="conv-info">
+            <div class="conv-name">Direction Académie</div>
+            <div class="conv-preview">Bourse disponible, postulez vite !</div>
+          </div>
+          <div class="conv-meta">
+            <span class="conv-time">Hier</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CHAT DETAIL ══ -->
+      <div class="screen flex-screen" id="screen-chat" style="flex-direction:column;height:100%;">
+        <div class="chat-header">
+          <div class="chat-back" onclick="showScreen('messages')">←</div>
+          <div class="avatar green" style="width:38px;height:38px;border-radius:11px;font-size:15px;flex-shrink:0;">N</div>
+          <div class="chat-contact">
+            <div class="chat-contact-name">Nadia Benali</div>
+            <div class="chat-contact-status">
+              <div style="width:7px;height:7px;background:var(--green);border-radius:50%;"></div>
+              En ligne
+            </div>
+          </div>
+          <div class="chat-actions-row">
+            <button class="icon-btn" style="width:34px;height:34px;font-size:14px;">📞</button>
+            <button class="icon-btn" style="width:34px;height:34px;font-size:14px;">⋯</button>
+          </div>
+        </div>
+
+        <div class="chat-body">
+          <div class="chat-date-sep">Aujourd'hui</div>
+
+          <!-- Messages received -->
+          <div class="msg-group">
+            <div class="msg-bubble them">Salut ! J'ai vu ton profil sur AfricaSport Connect, vraiment impressionnant 🔥</div>
+            <div class="msg-time-row">10:02</div>
+          </div>
+          <div class="msg-group">
+            <div class="msg-bubble them">Tu joues à quel poste exactement ? Milieu défensif ou offensif ?</div>
+            <div class="msg-time-row">10:03</div>
+          </div>
+
+          <!-- Messages sent -->
+          <div class="msg-group">
+            <div class="msg-bubble me">Merci beaucoup ! Je joue milieu box-to-box, je peux m'adapter aux deux rôles 💪</div>
+            <div class="msg-time-row me">10:08</div>
+          </div>
+
+          <!-- Received -->
+          <div class="msg-group">
+            <div class="msg-bubble them">Super ! On recherche justement un profil polyvalent pour notre académie. Tu seras dispo cette semaine pour un échange ?</div>
+            <div class="msg-time-row">10:10</div>
+          </div>
+
+          <!-- Sent -->
+          <div class="msg-group">
+            <div class="msg-bubble me">Oui tout à fait, je suis disponible jeudi ou vendredi 😊</div>
+            <div class="msg-time-row me">10:12</div>
+          </div>
+
+          <!-- Received -->
+          <div class="msg-group">
+            <div class="msg-bubble them">Parfait ! Je te propose jeudi 15h. Je t'enverrai un lien d'appel vidéo ✅</div>
+            <div class="msg-time-row">10:14</div>
+          </div>
+
+          <!-- Sent with read receipt -->
+          <div class="msg-group">
+            <div class="msg-bubble me">C'est noté, à jeudi ! 🙏</div>
+            <div class="msg-time-row me">10:15 · Lu ✓✓</div>
+          </div>
+
+          <!-- Unread new message -->
+          <div class="msg-group">
+            <div class="msg-bubble them">En attendant, peux-tu partager tes dernières vidéos de match ?</div>
+            <div class="msg-time-row">Il y a 1 min</div>
+          </div>
+        </div>
+
+        <div class="chat-input-bar">
+          <button class="icon-btn" style="width:34px;height:34px;font-size:16px;flex-shrink:0;">📎</button>
+          <input class="chat-input" type="text" placeholder="Écrire un message...">
+          <button class="chat-send">➤</button>
+        </div>
+      </div>
+
+      <!-- ══ PROFILE ══ -->
+      <div class="screen" id="screen-profile">
+        <div class="profile-header-bg">
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%, rgba(0,200,83,0.18),transparent 65%);"></div>
+        </div>
+        <div class="profile-content">
+          <div class="profile-avatar-row">
+            <div class="profile-av">K</div>
+            <button class="edit-btn" onclick="showScreen('edit-profile')">✏️ Modifier</button>
+          </div>
+          <div class="profile-name">@jacob_w</div>
+          <div class="profile-handle">@jacob_w · ⚽ Joueur Pro</div>
+          <div class="profile-badges">
+            <span class="pbadge pbadge-certified">✓ Certifié</span>
+            <span class="pbadge pbadge-pro">⚽ Joueur Pro</span>
+            <span class="pbadge pbadge-top">🏆 Top 12%</span>
+          </div>
+          <div class="profile-bio" style="color:var(--muted); font-style:italic;">ajoute une biographie...</div>
+          <div class="profile-stats-row">
+            <div class="pstat">
+              <div class="pstat-val">16</div>
+              <div class="pstat-lbl">Postes</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val">38</div>
+              <div class="pstat-lbl">Abonnés</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val">91</div>
+              <div class="pstat-lbl">Fans</div>
+            </div>
+          </div>
+          <button class="modify-btn" onclick="showScreen('edit-profile')">✏️ Modifier profil</button>
+          <div class="profile-tabs">
+            <div class="ptab active">Vidéos</div>
+            <div class="ptab">Stats</div>
+            <div class="ptab">Parcours</div>
+            <div class="ptab">Badges</div>
+          </div>
+          <div class="media-grid">
+            <!-- Video 1 -->
+            <div class="media-thumb" style="position:relative;">
+              <img class="media-thumb-img" src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=150&h=150&fit=crop&q=80" alt="">
+              <div style="position:absolute;inset:0;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">
+                <div style="width:28px;height:28px;background:rgba(0,0,0,0.6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;">▶</div>
+              </div>
+              <div style="position:absolute;bottom:4px;right:5px;font-size:9px;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,0.8);">0:48</div>
+            </div>
+            <!-- Photo 1 -->
+            <div class="media-thumb" style="position:relative;">
+              <img class="media-thumb-img" src="https://images.unsplash.com/photo-1543326727-cf6c39e8f84c?w=150&h=150&fit=crop&q=80" alt="">
+            </div>
+            <!-- Video 2 -->
+            <div class="media-thumb" style="position:relative;">
+              <img class="media-thumb-img" src="https://images.unsplash.com/photo-1546519638405-a9f23de7eb5f?w=150&h=150&fit=crop&q=80" alt="">
+              <div style="position:absolute;inset:0;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">
+                <div style="width:28px;height:28px;background:rgba(0,0,0,0.6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;">▶</div>
+              </div>
+              <div style="position:absolute;bottom:4px;right:5px;font-size:9px;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,0.8);">1:12</div>
+            </div>
+            <!-- Photo 2 -->
+            <div class="media-thumb" style="position:relative;">
+              <img class="media-thumb-img" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=150&h=150&fit=crop&q=80" alt="">
+            </div>
+            <!-- Video 3 - highlighted -->
+            <div class="media-thumb" style="position:relative;">
+              <img class="media-thumb-img" src="https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=150&h=150&fit=crop&q=80" alt="">
+              <div style="position:absolute;inset:0;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">
+                <div style="width:28px;height:28px;background:rgba(0,0,0,0.6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;">▶</div>
+              </div>
+              <div style="position:absolute;bottom:4px;right:5px;font-size:9px;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,0.8);">2:05</div>
+              <div style="position:absolute;top:4px;left:4px;background:var(--green);color:#000;font-size:8px;font-weight:700;padding:2px 5px;border-radius:4px;">TOP</div>
+            </div>
+            <!-- Photo 3 -->
+            <div class="media-thumb" style="position:relative;">
+              <img class="media-thumb-img" src="https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=150&h=150&fit=crop&q=80" alt="">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SUBSCRIPTION ══ -->
+      <div class="screen" id="screen-subscription">
+        <div class="sub-wrap-v2">
+          <div class="sub-header-v2">
+            <div class="sub-label-v2">AfricaSport Connect</div>
+            <div class="sub-title-v2">Choisissez votre plan</div>
+            <div class="sub-sub-v2">Accédez à votre plein potentiel sportif</div>
+          </div>
+
+          <!-- Standard — Free -->
+          <div class="sub-plan">
+            <span class="sub-badge-first">First</span>
+            <div class="sub-price">free</div>
+            <div class="sub-plan-name">Standard</div>
+            <div class="sub-tagline">Automation plus enterprise-grade features.</div>
+            <div class="sub-feat"><span class="sub-feat-icon">✓</span> Publier du contenu</div>
+            <div class="sub-feat"><span class="sub-feat-icon">✓</span> Explorer des profils</div>
+            <div class="sub-feat"><span class="sub-feat-icon">✓</span> Accéder aux opportunités</div>
+            <button class="sub-btn outline">Choose plan</button>
+          </div>
+
+          <!-- Académie — $9.99 -->
+          <div class="sub-plan pop">
+            <span class="sub-badge-pop">Most Popular</span>
+            <div class="sub-price">$9,99 <span class="per">/month</span></div>
+            <div class="sub-plan-name">Académie</div>
+            <div class="sub-tagline">Automation plus enterprise-grade features.</div>
+            <div class="sub-feat"><span class="sub-feat-icon">✓</span> Formation</div>
+            <div class="sub-feat"><span class="sub-feat-icon">✓</span> Parcours personnalisé</div>
+            <div class="sub-feat"><span class="sub-feat-icon">✓</span> Certifications</div>
+            <button class="sub-btn purple">Choose plan</button>
+          </div>
+
+          <!-- Professionnel — $49.99 -->
+          <div class="sub-plan pop">
+            <span class="sub-badge-pop">Most Popular</span>
+            <div class="sub-price">$49,99 <span class="per">month</span></div>
+            <div class="sub-plan-name">Professionnel</div>
+            <div class="sub-tagline">Automation plus enterprise-grade features.</div>
+            <div class="sub-feat"><span class="sub-feat-icon">✓</span> Recherche avancée</div>
+            <div class="sub-feat"><span class="sub-feat-icon">✓</span> Shortlist</div>
+            <div class="sub-feat"><span class="sub-feat-icon">✓</span> Contact direct</div>
+            <button class="sub-btn purple">Choose plan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ OPPORTUNITIES ══ -->
+      <div class="screen" id="screen-opportunities">
+        <div class="app-header">
+          <div class="logo" style="font-size:22px; font-weight:800;">Opportunités Pro</div>
+          <button class="icon-btn">☰</button>
+        </div>
+        <div class="opp-wrap">
+          <div class="opp-banner">
+            <div class="opp-banner-label">⚡ AfricaSport Connect</div>
+            <div class="opp-banner-title">Votre profil a été consulté par 4 recruteurs certifiés cette semaine.</div>
+            <div class="opp-banner-sub">Continuez à progresser pour attirer plus d'opportunités 🔥</div>
+            <div class="opp-stats-row">
+              <div class="opp-stat">
+                <div class="opp-stat-val" style="color:var(--green);">4</div>
+                <div class="opp-stat-lbl">Consultés</div>
+              </div>
+              <div class="opp-stat">
+                <div class="opp-stat-val" style="color:#64B5F6;">12</div>
+                <div class="opp-stat-lbl">Envoyés</div>
+              </div>
+              <div class="opp-stat">
+                <div class="opp-stat-val" style="color:var(--gold);">3</div>
+                <div class="opp-stat-lbl">Acceptés</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Nouvelles opportunités</div>
+
+          <!-- Opp 1 -->
+          <div class="opp-card" onclick="showScreen('scout-detail')">
+            <div class="opp-card-header">
+              <div class="avatar blue" style="width:44px;height:44px;border-radius:12px;font-size:14px;font-weight:800;">JK
+                <div style="position:absolute;bottom:-3px;right:-3px;width:16px;height:16px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:#000;border:2px solid var(--card);">✓</div>
+              </div>
+              <div class="opp-card-meta">
+                <div class="opp-card-name">Marc Touré</div>
+                <div class="opp-card-org">Scout Indépendant · Sénégal 🇸🇳</div>
+                <div class="opp-tags-row">
+                  <span class="opp-tag opp-tag-scout">🔍 Scout</span>
+                  <span class="opp-tag opp-tag-cert">✓ Certifié</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                <span class="opp-card-time">1min</span>
+                <div class="opp-dot"></div>
+              </div>
+            </div>
+            <div class="opp-message">Très beau profil, je vois un potentiel important. Êtes-vous disponible pour une discussion cette semaine ? J'ai plusieurs clubs intéressés...</div>
+            <div class="opp-location-tags">
+              <span class="loc-tag">👁️ Observation</span>
+              <span class="loc-tag">📍 Dakar</span>
+            </div>
+            <div class="opp-actions">
+              <button class="btn-accept">✓ Accepter</button>
+              <button class="btn-details">✕ Détails</button>
+            </div>
+          </div>
+
+          <!-- Opp 2 -->
+          <div class="opp-card">
+            <div class="opp-card-header">
+              <div class="avatar orange" style="width:44px;height:44px;border-radius:12px;font-size:14px;font-weight:800;">DA
+                <div style="position:absolute;bottom:-3px;right:-3px;width:16px;height:16px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;color:#000;border:2px solid var(--card);">✓</div>
+              </div>
+              <div class="opp-card-meta">
+                <div class="opp-card-name">Direction Académie</div>
+                <div class="opp-card-org">Académie Sport Dakar · 🏫</div>
+                <div class="opp-tags-row">
+                  <span class="opp-tag opp-tag-academy">🎓 Académie</span>
+                  <span class="opp-tag opp-tag-cert">✓ Certifiée</span>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                <span class="opp-card-time">Auj.</span>
+                <div class="opp-dot"></div>
+              </div>
+            </div>
+            <div class="opp-message">Suite à l'analyse de votre profil, nous vous offrons une bourse complète pour notre programme élite 2026. Réponse souhaitée rapidement...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SCOUT DETAIL ══ -->
+      <div class="screen" id="screen-scout-detail">
+        <div class="scout-detail">
+          <div class="scout-hero">
+            <div class="scout-back" onclick="showScreen('opportunities')">←</div>
+            <div class="scout-top-actions">
+              <button class="scout-top-btn">📋</button>
+              <button class="scout-top-btn">✏️</button>
+            </div>
+            <div class="scout-club">
+              <div class="club-icon">⚽</div>
+              <div class="club-info">
+                <div class="club-name">AS Abidjan FC</div>
+                <div class="club-sub">🇨🇮 Abidjan, Côte d'Ivoire · Ligue 1</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="scout-body">
+            <div class="recruiter-card">
+              <div class="avatar blue" style="width:44px;height:44px;border-radius:12px;font-size:13px;font-weight:800;position:relative;">JK
+                <div style="position:absolute;bottom:-3px;right:-3px;width:14px;height:14px;background:var(--green);border-radius:50%;border:2px solid var(--card);font-size:8px;display:flex;align-items:center;justify-content:center;color:#000;">✓</div>
+              </div>
+              <div class="recruiter-info">
+                <div class="recruiter-name">Jean-Baptiste Kouamé</div>
+                <div class="recruiter-role" style="display:flex;align-items:center;gap:6px;">Directeur Sportif · AS Abidjan FC</div>
+                <div style="display:flex;gap:6px;margin-top:5px;">
+                  <span class="opp-tag opp-tag-scout">⚽ Club Pro</span>
+                  <span class="opp-tag opp-tag-cert">✓ Vérifié</span>
+                  <span style="font-size:11px;color:var(--green);display:flex;align-items:center;gap:3px;"><div class="online-dot" style="display:inline-block;"></div>En ligne</span>
+                </div>
+              </div>
+              <div class="msg-btn-sm">💬</div>
+            </div>
+
+            <div class="section-label">Type d'opportunité</div>
+            <div class="type-tags">
+              <span class="type-tag type-essai">⚽ Essai professionnel</span>
+              <span class="type-tag type-contrat">💰 Contrat rémunéré</span>
+              <span class="type-tag type-lieu">📍 Abidjan, CI</span>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail-box">
+                <div class="detail-box-label">Durée de l'essai</div>
+                <div class="detail-box-val">5 jours</div>
+                <div class="detail-box-sub">15 – 20 avril 2026</div>
+              </div>
+              <div class="detail-box">
+                <div class="detail-box-label">Poste recherché</div>
+                <div class="detail-box-val">Milieu</div>
+                <div class="detail-box-sub">Box-to-box · Créatif</div>
+              </div>
+              <div class="detail-box">
+                <div class="detail-box-label">Rémunération</div>
+                <div class="detail-box-val gold">Négociable</div>
+                <div class="detail-box-sub">+ frais pris en charge</div>
+              </div>
+              <div class="detail-box">
+                <div class="detail-box-label">Réponse avant</div>
+                <div class="detail-box-val" style="color:var(--red);">48h</div>
+                <div class="detail-box-sub">10 avril 2026</div>
+              </div>
+            </div>
+
+            <div class="section-label">Message du recruteur</div>
+            <div class="recruiter-msg">
+              <div class="msg-quote">Bonjour Kofi, votre profil a retenu toute notre attention suite à votre performance lors du tournoi de détection U21. Votre vision de jeu, votre technique et vos statistiques de progression sur AfricaSport Connect nous ont convaincus.</div>
+              <div class="msg-quote">Nous aimerions vous proposer un essai de 5 jours avec notre équipe première. Tous les frais de transport et d'hébergement sont pris en charge. Un contrat professionnel est à la clé si les tests sont concluants.</div>
+              <div class="msg-timestamp">● Envoyé le 8 avril 2026 à 10h32 · Lu il y a 2h</div>
+            </div>
+
+            <div class="data-safe">
+              <span class="safe-tag">🔒 Vos données sont protégées</span>
+              <span class="safe-tag">✓ Contact vérifié</span>
+            </div>
+
+            <div class="scout-actions">
+              <button class="btn-accept-big">✓ Accepter la rencontre</button>
+              <button class="btn-refuse-big">✕ Refuser</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ EDIT PROFILE ══ -->
+      <div class="screen" id="screen-edit-profile">
+        <div class="edit-header">
+          <button class="back-btn" onclick="showScreen('profile')">←</button>
+          <span class="edit-title">Edit profile</span>
+          <button class="save-btn">Sauvegarder</button>
+        </div>
+        <div class="edit-wrap">
+          <div class="avatar-edit-center">
+            <div class="avatar-edit">K
+              <div class="avatar-edit-icon">📷</div>
+            </div>
+            <div class="avatar-actions">
+              <span class="av-action">Change photo</span>
+              <span style="color:var(--muted);">·</span>
+              <span class="av-action" style="color:var(--muted2);">Change video</span>
+            </div>
+          </div>
+
+          <div class="edit-field">
+            <span class="edit-field-label">Nom</span>
+            <span class="edit-field-val">Kofi Mensah</span>
+            <span class="edit-field-arrow">›</span>
+          </div>
+          <div class="edit-field">
+            <span class="edit-field-label">Prénom</span>
+            <span class="edit-field-val" style="color:var(--muted);">@kofi_m</span>
+            <span class="edit-field-arrow">›</span>
+          </div>
+          <div class="edit-field">
+            <span class="edit-field-label">Bio</span>
+            <span class="edit-field-val" style="display:flex;align-items:center;gap:6px;">⚽ Milieu de terrain · CI 🇨🇮</span>
+            <span class="edit-field-arrow">›</span>
+          </div>
+
+          <div class="social-section">
+            <div class="social-label">Liens sociaux</div>
+            <div class="social-item">
+              <span class="social-platform instagram">Instagram</span>
+              <span class="social-handle">KofMen</span>
+            </div>
+            <div class="social-item">
+              <span class="social-platform youtube">YouTube</span>
+              <span class="social-handle">KofMen</span>
+            </div>
+          </div>
+
+          <div class="credibility-card">
+            <div class="cred-left">
+              <div class="cred-label">Indice de crédibilité</div>
+              <div class="cred-score">87</div>
+              <div class="cred-desc">Score sur 100</div>
+              <div class="cred-top">Top 12% des joueurs</div>
+            </div>
+            <div class="cred-ring-wrap">
+              <div class="cred-ring">
+                <svg width="56" height="56" viewBox="0 0 56 56">
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="rgba(0,230,118,0.15)" stroke-width="5"/>
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="#00E676" stroke-width="5"
+                    stroke-dasharray="138.2" stroke-dashoffset="18" stroke-linecap="round"/>
+                </svg>
+                <div class="cred-ring-label">87%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ STATS / MES OPPORTUNITÉS ══ -->
+      <div class="screen" id="screen-stats">
+        <div class="app-header">
+          <div>
+            <div class="logo" style="font-size:22px;">Mes</div>
+            <div class="logo" style="font-size:22px;">Opportunités</div>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn">🔔</button>
+            <button class="icon-btn">⚙️</button>
+            <button class="icon-btn">🏆</button>
+            <button class="icon-btn">📚</button>
+          </div>
+        </div>
+        <div class="stats-wrap">
+          <div class="stats-tabs">
+            <div class="stats-tab active">Opportunités</div>
+            <div class="stats-tab">Statistiques</div>
+          </div>
+
+          <div class="stats-card">
+            <div class="stats-card-header">
+              <span class="stats-card-title">Team Stats</span>
+              <div class="stats-dot" style="background:transparent;width:20px;height:20px;background:var(--card2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);">0</div>
+            </div>
+            <div class="stats-row">
+              <span class="stats-row-label">St. Réussite</span>
+              <div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:72%;"></div></div>
+              <span class="stats-row-end" style="font-size:10px;">Field Goal &nbsp;40</span>
+            </div>
+            <div class="stats-row">
+              <span class="stats-row-label">Exploration</span>
+              <div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:65%;"></div></div>
+              <span class="stats-row-end" style="font-size:10px;">Field Goal &nbsp;40</span>
+            </div>
+            <div class="stats-row">
+              <span class="stats-row-label">Déclarer</span>
+              <div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:55%;"></div></div>
+              <span class="stats-row-end" style="font-size:10px;">Exam. &nbsp;40</span>
+            </div>
+            <div class="stats-row">
+              <span class="stats-row-label">Performance</span>
+              <div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:80%;"></div></div>
+              <span class="stats-row-end" style="font-size:10px;">Field Goal &nbsp;40</span>
+            </div>
+            <div class="stats-row">
+              <span class="stats-row-label">Technique</span>
+              <div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:68%;"></div></div>
+              <span class="stats-row-end" style="font-size:10px;">Field Goal &nbsp;40</span>
+            </div>
+            <div class="stats-row">
+              <span class="stats-row-label">Mental</span>
+              <div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:60%;"></div></div>
+              <span class="stats-row-end" style="font-size:10px;">Field Goal &nbsp;40</span>
+            </div>
+          </div>
+
+          <div class="credibility-highlight">
+            <span class="cred-hl-icon">⭐</span>
+            <span class="cred-hl-text">Suite à votre Score de Crédibilité (56/100) vos opportunités sont</span>
+            <span class="cred-hl-pct">87%</span>
+          </div>
+
+          <div class="dossier-tabs-wrap">
+            <span style="font-size:13px;font-weight:700;color:var(--text);">Voir le dossier</span>
+            <div style="display:flex;gap:6px;">
+              <span class="dossier-tab inactive">Lectures</span>
+              <span class="dossier-tab active">Actives</span>
+            </div>
+          </div>
+
+          <div class="stats-card">
+            <div class="stats-card-header">
+              <span class="stats-card-title">Team Stats</span>
+              <div style="width:20px;height:20px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;">●</div>
+            </div>
+            <div class="stats-row">
+              <span class="stats-row-label">Performance</span>
+              <div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:75%;"></div></div>
+              <span class="stats-row-end" style="font-size:10px;">Field Goal &nbsp;40</span>
+            </div>
+            <div class="stats-row">
+              <span class="stats-row-label">Endurance</span>
+              <div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:82%;"></div></div>
+              <span class="stats-row-end" style="font-size:10px;">Field Goal &nbsp;40</span>
+            </div>
+            <div class="stats-row">
+              <span class="stats-row-label">Vitesse</span>
+              <div class="stats-bar-wrap"><div class="stats-bar-fill" style="width:50%;"></div></div>
+              <span class="stats-row-end" style="font-size:10px;">Field Goal &nbsp;40</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end content -->
+
+    <!-- ══ BOTTOM NAV ══ -->
+    <div class="bottom-nav" id="bottomNav">
+      <div class="nav-item active" id="nav-home" onclick="showScreen('home')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span class="nav-label">Accueil</span>
+      </div>
+      <div class="nav-item" id="nav-search" onclick="showScreen('search')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span class="nav-label">Découvrir</span>
+      </div>
+      <div class="nav-center-btn" onclick="showScreen('home')">+</div>
+      <div class="nav-item" id="nav-messages" onclick="showScreen('messages')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span class="nav-label">Messages</span>
+      </div>
+      <div class="nav-item" id="nav-profile" onclick="showScreen('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span class="nav-label">Profil</span>
+      </div>
+    </div>
+
+  </div><!-- end phone-shell -->
+</div>
+
+<script>
+const screenMap = {
+  'home': 'nav-home',
+  'search': 'nav-search',
+  'messages': 'nav-messages',
+  'chat': 'nav-messages',
+  'profile': 'nav-profile',
+  'stats': 'nav-opportunities',
+  'opportunities': null,
+  'subscription': 'nav-profile',
+  'edit-profile': 'nav-profile',
+  'scout-detail': null,
+};
+
+// Update status time
+function updateTime() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('statusTime').textContent = h + ':' + m;
+}
+updateTime();
+setInterval(updateTime, 10000);
+
+// Bottom nav for special screens
+const specialNavScreens = ['opportunities','stats','scout-detail'];
+
+function showScreen(id) {
+  // Hide all screens
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + id);
+  if (target) target.classList.add('active');
+
+  // Update outer nav
+  document.querySelectorAll('.outer-btn').forEach(b => b.classList.remove('active'));
+  const outerBtns = document.querySelectorAll('.outer-btn');
+  outerBtns.forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + id + "'")) {
+      b.classList.add('active');
+    }
+  });
+
+  // Update bottom nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  // Handle opportunities bottom nav
+  const bottomNav = document.getElementById('bottomNav');
+  if (id === 'stats' || id === 'opportunities') {
+    // Show special bottom nav with Opportunités highlighted
+    bottomNav.innerHTML = `
+      <div class="nav-item" onclick="showScreen('home')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span class="nav-label">Accueil</span>
+      </div>
+      <div class="nav-item" onclick="showScreen('search')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span class="nav-label">Découvrir</span>
+      </div>
+      <div class="nav-center-btn" style="background:var(--green);" onclick="showScreen('home')">+</div>
+      <div class="nav-item active" onclick="showScreen('opportunities')" style="color:var(--green);">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <span class="nav-label" style="color:var(--green);">Opportunités</span>
+      </div>
+      <div class="nav-item" onclick="showScreen('messages')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span class="nav-label">Messages</span>
+      </div>
+      <div class="nav-item" onclick="showScreen('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span class="nav-label">Profil</span>
+      </div>
+    `;
+    return;
+  }
+
+  // Restore default nav
+  bottomNav.innerHTML = `
+    <div class="nav-item ${id==='home'?'active':''}" id="nav-home" onclick="showScreen('home')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span class="nav-label">Accueil</span>
+    </div>
+    <div class="nav-item ${id==='search'?'active':''}" id="nav-search" onclick="showScreen('search')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span class="nav-label">Découvrir</span>
+    </div>
+    <div class="nav-center-btn" onclick="showScreen('home')">+</div>
+    <div class="nav-item ${(id==='messages'||id==='chat')?'active':''}" id="nav-messages" onclick="showScreen('messages')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      <span class="nav-label">Messages</span>
+    </div>
+    <div class="nav-item ${(id==='profile'||id==='edit-profile'||id==='subscription')?'active':''}" id="nav-profile" onclick="showScreen('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      <span class="nav-label">Profil</span>
+    </div>
+  `;
+
+  // Scroll to top
+  document.getElementById('contentArea').scrollTop = 0;
+}
+
+// Chip toggle
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', function() {
+    document.querySelectorAll('.chip').forEach(c => { c.classList.remove('active'); c.classList.add('inactive'); });
+    this.classList.add('active'); this.classList.remove('inactive');
+  });
+});
+
+// Msg tabs
+document.querySelectorAll('.msg-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.msg-tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Profile tabs
+document.querySelectorAll('.ptab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// Like buttons
+document.querySelectorAll('.action-item').forEach(item => {
+  item.addEventListener('click', function() {
+    if (this.querySelector('svg path[d*="21.35"]')) {
+      this.classList.toggle('liked');
+    }
+  });
+});
+</script>
+</body>
+</html>
